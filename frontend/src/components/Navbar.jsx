@@ -12,9 +12,10 @@ export default function Navbar() {
 
   return (
     <header className="topbar">
+      <div className="topbar-spacer" aria-hidden="true" />
+
       <Link to="/" className="topbar-brand">
         <span>SKILLGAP SIMULATOR</span>
-        <span className="topbar-sub">Evidence-Based Job-Readiness Platform</span>
       </Link>
 
       {isAuthenticated ? (
