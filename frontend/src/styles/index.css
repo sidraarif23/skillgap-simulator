@@ -76,7 +76,7 @@ a {
   flex-wrap: wrap;
 }
 
-.topbar-nav a {
+.topbar-nav a:not(.btn) {
   color: #d7ece5;
   font-size: 0.92rem;
   font-weight: 500;
@@ -84,10 +84,20 @@ a {
   border-radius: 6px;
 }
 
-.topbar-nav a.active,
-.topbar-nav a:hover {
+.topbar-nav a:not(.btn).active,
+.topbar-nav a:not(.btn):hover {
   background: rgba(255, 255, 255, 0.14);
   color: #ffffff;
+}
+
+.topbar-nav a.btn-secondary {
+  color: var(--emerald-900);
+  font-weight: 600;
+}
+
+.topbar-nav a.btn-secondary:hover {
+  background: #d8ebe4;
+  color: var(--emerald-900);
 }
 
 .main-container {
@@ -409,10 +419,11 @@ table.data-table th {
   opacity: var(--bubble-opacity);
   transition: opacity 0.35s ease;
   background: radial-gradient(
-    230px circle at var(--mx) var(--my),
-    rgba(31, 122, 99, 0.08),
-    rgba(167, 243, 208, 0.05) 45%,
-    transparent 75%
+    290px circle at var(--mx) var(--my),
+    rgba(31, 122, 99, 0.15),
+    rgba(167, 243, 208, 0.10) 45%,
+    rgba(31, 122, 99, 0.04) 68%,
+    transparent 78%
   );
 }
 

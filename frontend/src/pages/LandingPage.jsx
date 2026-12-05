@@ -48,9 +48,6 @@ export default function LandingPage() {
             <Link to="/login" className="btn btn-primary landing-cta-primary">
               Start Assessment <span aria-hidden="true">-&gt;</span>
             </Link>
-            <Link to="/login?mode=register" className="landing-cta-link">
-              Create student account
-            </Link>
           </div>
         </div>
 

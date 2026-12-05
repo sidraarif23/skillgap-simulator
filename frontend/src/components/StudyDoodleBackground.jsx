@@ -1067,8 +1067,8 @@ export default function StudyDoodleBackground({ variant = 'auth' }) {
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) return undefined;
 
-    const radius = isInner || isLanding ? 210 : 240;
-    const maxZoomBoost = isInner || isLanding ? 0.72 : 0.48;
+    const radius = isInner || isLanding ? 260 : 280;
+    const maxZoomBoost = isInner || isLanding ? 1.25 : 0.85;
     let rafId = null;
     let pointerX = -9999;
     let pointerY = -9999;
@@ -1083,6 +1083,7 @@ export default function StudyDoodleBackground({ variant = 'auth' }) {
         el.style.filter = '';
         if (el.parentElement) {
           el.parentElement.style.opacity = '';
+          el.parentElement.style.zIndex = '';
         }
       }
     };
@@ -1118,7 +1119,10 @@ export default function StudyDoodleBackground({ variant = 'auth' }) {
         if (dist >= radius) {
           el.style.transform = '';
           el.style.filter = '';
-          if (outer) outer.style.opacity = '';
+          if (outer) {
+            outer.style.opacity = '';
+            outer.style.zIndex = '';
+          }
           return;
         }
 
@@ -1126,14 +1130,15 @@ export default function StudyDoodleBackground({ variant = 'auth' }) {
         const t = dist / radius;
         const strength = 0.5 * (1 + Math.cos(Math.PI * t));
         const zoom = 1 + strength * maxZoomBoost;
-        const push = dist > 1 ? strength * 10 : 0;
+        const push = dist > 1 ? strength * 24 : 0;
         const pushX = dist > 1 ? (dx / dist) * push : 0;
         const pushY = dist > 1 ? (dy / dist) * push : 0;
 
         el.style.transform = `translate3d(${pushX.toFixed(1)}px, ${pushY.toFixed(1)}px, 0) scale(${zoom.toFixed(3)})`;
-        el.style.filter = `drop-shadow(0 ${(4 + strength * 8).toFixed(1)}px ${(10 + strength * 8).toFixed(1)}px rgba(15, 61, 50, ${(0.06 + strength * 0.14).toFixed(2)}))`;
+        el.style.filter = `drop-shadow(0 ${(6 + strength * 12).toFixed(1)}px ${(12 + strength * 12).toFixed(1)}px rgba(15, 61, 50, ${(0.08 + strength * 0.22).toFixed(2)}))`;
         if (outer) {
-          outer.style.opacity = (baseOpacity + strength * 0.48).toFixed(2);
+          outer.style.opacity = Math.min(0.96, baseOpacity + strength * 0.65).toFixed(2);
+          outer.style.zIndex = strength > 0.35 ? '2' : '';
         }
       });
     };
