@@ -374,6 +374,7 @@ table.data-table th {
 .auth-card-foreground {
   position: relative;
   z-index: 1;
+  pointer-events: auto;
   width: 100%;
   max-width: 460px;
 }
@@ -385,6 +386,9 @@ table.data-table th {
 }
 
 .auth-doodle-backdrop {
+  --mx: -999px;
+  --my: -999px;
+  --bubble-opacity: 0;
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -398,10 +402,39 @@ table.data-table th {
   background-size: 100% 100%, 100% 100%, 26px 26px;
 }
 
+.auth-doodle-bubble-lens {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--bubble-opacity);
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    230px circle at var(--mx) var(--my),
+    rgba(31, 122, 99, 0.08),
+    rgba(167, 243, 208, 0.05) 45%,
+    transparent 75%
+  );
+}
+
 .auth-doodle {
   position: absolute;
+  pointer-events: none;
   opacity: 0.45;
   filter: drop-shadow(0 3px 8px rgba(15, 61, 50, 0.06));
+  transition: opacity 0.28s ease;
+}
+
+.auth-doodle-bubble-item {
+  will-change: transform, opacity, filter;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s ease,
+    filter 0.32s ease;
+}
+
+.auth-doodle-bubble-item svg {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .auth-doodle-backdrop--inner .auth-doodle {
@@ -637,6 +670,14 @@ table.data-table th {
 .landing-step {
   text-align: left;
   padding: 0.25rem 0.5rem;
+}
+
+.alert,
+.landing-hero-copy,
+.landing-hero-visual,
+.landing-step,
+.landing-ribbon {
+  pointer-events: auto;
 }
 
 .landing-step-num {

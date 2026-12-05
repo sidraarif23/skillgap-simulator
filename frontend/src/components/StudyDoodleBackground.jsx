@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 /**
  * 85 distinct, stylish duotone SVG doodles (no repeats) representing college,
@@ -1031,6 +1031,8 @@ function generateOrganicPositions(count, isInner) {
 export default function StudyDoodleBackground({ variant = 'auth' }) {
   const isInner = variant === 'inner';
   const isLanding = variant === 'landing';
+  const backdropRef = useRef(null);
+  const itemRefs = useRef([]);
 
   const placedDoodles = useMemo(() => {
     const count = isInner || isLanding ? DOODLE_ITEMS.length : 45;
@@ -1046,6 +1048,9 @@ export default function StudyDoodleBackground({ variant = 'auth' }) {
 
       return {
         ...doodle,
+        xPct: pos.x,
+        yPct: pos.y,
+        width,
         style: {
           left: `${pos.x.toFixed(1)}%`,
           top: `${pos.y.toFixed(1)}%`,
@@ -1056,6 +1061,113 @@ export default function StudyDoodleBackground({ variant = 'auth' }) {
     });
   }, [isInner, isLanding]);
 
+  useEffect(() => {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return undefined;
+
+    const radius = isInner || isLanding ? 210 : 240;
+    const maxZoomBoost = isInner || isLanding ? 0.72 : 0.48;
+    let rafId = null;
+    let pointerX = -9999;
+    let pointerY = -9999;
+
+    const resetBubbles = () => {
+      if (backdropRef.current) {
+        backdropRef.current.style.setProperty('--bubble-opacity', '0');
+      }
+      for (const el of itemRefs.current) {
+        if (!el) continue;
+        el.style.transform = '';
+        el.style.filter = '';
+        if (el.parentElement) {
+          el.parentElement.style.opacity = '';
+        }
+      }
+    };
+
+    const applyBubbleFrame = () => {
+      rafId = null;
+      if (pointerX < -1000 || pointerY < -1000) {
+        resetBubbles();
+        return;
+      }
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const baseOpacity = isInner || isLanding ? 0.30 : 0.45;
+
+      if (backdropRef.current) {
+        backdropRef.current.style.setProperty('--mx', `${pointerX}px`);
+        backdropRef.current.style.setProperty('--my', `${pointerY}px`);
+        backdropRef.current.style.setProperty('--bubble-opacity', '1');
+      }
+
+      placedDoodles.forEach((doodle, idx) => {
+        const el = itemRefs.current[idx];
+        if (!el) return;
+        const outer = el.parentElement;
+
+        const cx = (doodle.xPct / 100) * vw + doodle.width * 0.5;
+        const cy = (doodle.yPct / 100) * vh + doodle.width * 0.5;
+        const dx = cx - pointerX;
+        const dy = cy - pointerY;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist >= radius) {
+          el.style.transform = '';
+          el.style.filter = '';
+          if (outer) outer.style.opacity = '';
+          return;
+        }
+
+        // Smooth cosine bell-curve falloff so edges transition seamlessly
+        const t = dist / radius;
+        const strength = 0.5 * (1 + Math.cos(Math.PI * t));
+        const zoom = 1 + strength * maxZoomBoost;
+        const push = dist > 1 ? strength * 10 : 0;
+        const pushX = dist > 1 ? (dx / dist) * push : 0;
+        const pushY = dist > 1 ? (dy / dist) * push : 0;
+
+        el.style.transform = `translate3d(${pushX.toFixed(1)}px, ${pushY.toFixed(1)}px, 0) scale(${zoom.toFixed(3)})`;
+        el.style.filter = `drop-shadow(0 ${(4 + strength * 8).toFixed(1)}px ${(10 + strength * 8).toFixed(1)}px rgba(15, 61, 50, ${(0.06 + strength * 0.14).toFixed(2)}))`;
+        if (outer) {
+          outer.style.opacity = (baseOpacity + strength * 0.48).toFixed(2);
+        }
+      });
+    };
+
+    const handlePointerMove = (e) => {
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(applyBubbleFrame);
+      }
+    };
+
+    const handlePointerLeave = () => {
+      pointerX = -9999;
+      pointerY = -9999;
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      resetBubbles();
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    document.addEventListener('mouseleave', handlePointerLeave);
+    window.addEventListener('blur', handlePointerLeave);
+
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('pointermove', handlePointerMove);
+      document.removeEventListener('mouseleave', handlePointerLeave);
+      window.removeEventListener('blur', handlePointerLeave);
+    };
+  }, [placedDoodles, isInner, isLanding]);
+
   const variantClass = isInner
     ? 'auth-doodle-backdrop--inner'
     : isLanding
@@ -1064,12 +1176,21 @@ export default function StudyDoodleBackground({ variant = 'auth' }) {
 
   return (
     <div
+      ref={backdropRef}
       className={`auth-doodle-backdrop ${variantClass}`}
       aria-hidden="true"
     >
-      {placedDoodles.map((item) => (
+      <div className="auth-doodle-bubble-lens" />
+      {placedDoodles.map((item, idx) => (
         <div key={item.id} className="auth-doodle" style={item.style}>
-          {item.svg}
+          <div
+            ref={(node) => {
+              itemRefs.current[idx] = node;
+            }}
+            className="auth-doodle-bubble-item"
+          >
+            {item.svg}
+          </div>
         </div>
       ))}
     </div>
