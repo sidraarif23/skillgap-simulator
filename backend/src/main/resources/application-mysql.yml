@@ -1,0 +1,15 @@
+# MySQL 8 profile for XAMPP / MySQL Workbench / MySQL Server.
+# Run with: .\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=mysql
+spring:
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DB:skillgap_simulator}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:}
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      data-locations: classpath:data.sql
+  jpa:
+    database-platform: org.hibernate.dialect.MySQLDialect

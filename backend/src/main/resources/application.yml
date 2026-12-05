@@ -1,0 +1,24 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: skillgap-simulator
+  profiles:
+    active: dev
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Schema is managed explicitly via schema.sql so MySQL and H2 stay identical
+      ddl-auto: none
+    properties:
+      hibernate:
+        format_sql: true
+
+app:
+  auth:
+    # Override via APP_AUTH_SECRET environment variable in production
+    secret: ${APP_AUTH_SECRET:skillgap-dev-secret-change-me-in-production-32bytes}
+    token-ttl-hours: 24
+  cors:
+    allowed-origins: http://localhost:5173,http://127.0.0.1:5173

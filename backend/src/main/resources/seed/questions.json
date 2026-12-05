@@ -1,0 +1,465 @@
+[
+  {
+    "skillCode": "JAVA_FUNDAMENTALS",
+    "title": "String Pool & Reference Equality",
+    "prompt": "What is printed by the Java snippet shown below?",
+    "questionType": "CONCEPT_CHECK",
+    "difficulty": "EASY",
+    "starterCode": "String a = \"java\";\nString b = \"java\";\nString c = new String(\"java\");\nSystem.out.println((a == b) + \" \" + (a == c) + \" \" + a.equals(c));",
+    "evaluationConfig": {
+      "options": [
+        { "key": "A", "text": "true true true" },
+        { "key": "B", "text": "true false true" },
+        { "key": "C", "text": "false false true" },
+        { "key": "D", "text": "true false false" }
+      ],
+      "correctOption": "B"
+    },
+    "maxScore": 10.0,
+    "practiceOnly": false,
+    "explanation": "String literals \"java\" share the same instance in the String Pool (a == b is true), whereas new String(\"java\") allocates a new heap object (a == c is false). equals() compares characters (true)."
+  },
+  {
+    "skillCode": "JAVA_FUNDAMENTALS",
+    "title": "Fix Array Loop & Integer Division Bug",
+    "prompt": "The method below throws an ArrayIndexOutOfBoundsException and loses decimal precision when computing the average. Submit the corrected Java method.",
+    "questionType": "DEBUGGING",
+    "difficulty": "MEDIUM",
+    "starterCode": "public double average(int[] marks) {\n    int sum = 0;\n    for (int i = 0; i <= marks.length; i++) {\n        sum += marks[i];\n    }\n    return sum / marks.length;\n}",
+    "evaluationConfig": {
+      "rules": [
+        {
+          "description": "Use strict i < marks.length instead of <=",
+          "pattern": "i\\s*<\\s*marks\\.length",
+          "weight": 5
+        },
+        {
+          "description": "Avoid integer division by casting sum or marks.length to double",
+          "pattern": "\\(double\\)|1\\.0\\s*\\*|\\*\\s*1\\.0",
+          "weight": 5
+        }
+      ],
+      "forbiddenPatterns": [
+        "i\\s*<=\\s*marks\\.length"
+      ]
+    },
+    "maxScore": 10.0,
+    "practiceOnly": false,
+    "explanation": "Arrays are 0-indexed up to marks.length - 1, so the loop condition must be i < marks.length. Dividing int by int performs integer division, so cast (double) sum / marks.length."
+  },
+  {
+    "skillCode": "JAVA_FUNDAMENTALS",
+    "title": "Count Vowels Safely",
+    "prompt": "Complete countVowels(String text) so it returns the count of vowels (a, e, i, o, u — case-insensitive) and returns 0 if text is null or empty.",
+    "questionType": "CODING_TASK",
+    "difficulty": "MEDIUM",
+    "starterCode": "public int countVowels(String text) {\n    // Write your implementation here\n}",
+    "evaluationConfig": {
+      "rubric": [
+        {
+          "description": "Handle null input safely before accessing characters",
+          "requiredPatterns": ["text\\s*==\\s*null"],
+          "points": 4
+        },
+        {
+          "description": "Normalize case or check uppercase and lowercase vowels",
+          "requiredPatterns": ["toLowerCase|toUpperCase|AEIOU"],
+          "points": 3
+        },
+        {
+          "description": "Loop through characters and match vowels",
+          "requiredPatterns": ["for\\s*\\(", "charAt|toCharArray", "aeiou|'a'"],
+          "points": 4
+        },
+        {
+          "description": "Return integer vowel count",
+          "requiredPatterns": ["return\\s+[a-zA-Z0-9_]+\\s*;"],
+          "points": 4
+        }
+      ]
+    },
+    "maxScore": 15.0,
+    "practiceOnly": false,
+    "explanation": "Always guard against null before calling string methods, normalize case, iterate each character, and return the accumulated count."
+  },
+  {
+    "skillCode": "OOP",
+    "title": "Runtime Polymorphism Dispatch",
+    "prompt": "What will be printed when main() executes the following classes?",
+    "questionType": "CONCEPT_CHECK",
+    "difficulty": "EASY",
+    "starterCode": "class Animal {\n    String sound() { return \"generic\"; }\n}\nclass Dog extends Animal {\n    @Override\n    String sound() { return \"bark\"; }\n}\n// In main:\nAnimal a = new Dog();\nSystem.out.println(a.sound());",
+    "evaluationConfig": {
+      "options": [
+        { "key": "A", "text": "generic" },
+        { "key": "B", "text": "bark" },
+        { "key": "C", "text": "Compilation error" },
+        { "key": "D", "text": "ClassCastException at runtime" }
+      ],
+      "correctOption": "B"
+    },
+    "maxScore": 10.0,
+    "practiceOnly": false,
+    "explanation": "Overridden instance methods in Java use dynamic dispatch based on the runtime object type (Dog), not the reference type (Animal)."
+  },
+  {
+    "skillCode": "OOP",
+    "title": "Fix Encapsulation & Constructor Chaining",
+    "prompt": "SavingsAccount fails to compile because balance is private in Account and Account has no zero-arg constructor. Submit the corrected SavingsAccount class.",
+    "questionType": "DEBUGGING",
+    "difficulty": "MEDIUM",
+    "starterCode": "class Account {\n    private double balance;\n    public Account(double balance) { this.balance = balance; }\n    public double getBalance() { return balance; }\n}\nclass SavingsAccount extends Account {\n    private double interestRate;\n    public SavingsAccount(double balance, double rate) {\n        this.balance = balance;\n        this.interestRate = rate;\n    }\n}",
+    "evaluationConfig": {
+      "rules": [
+        {
+          "description": "Call super(balance) in SavingsAccount constructor",
+          "pattern": "super\\s*\\(\\s*balance\\s*\\)",
+          "weight": 6
+        },
+        {
+          "description": "Assign interestRate field cleanly",
+          "pattern": "interestRate\\s*=\\s*rate",
+          "weight": 4
+        }
+      ],
+      "forbiddenPatterns": [
+        "this\\.balance\\s*="
+      ]
+    },
+    "maxScore": 10.0,
+    "practiceOnly": false,
+    "explanation": "Private superclass fields cannot be assigned directly by subclasses. Use super(balance) to delegate initialization to Account."
+  },
+  {
+    "skillCode": "OOP",
+    "title": "Implement DiscountPolicy Interface",
+    "prompt": "Implement StudentDiscount implementing DiscountPolicy. applyDiscount(double price) must throw IllegalArgumentException if price < 0, and otherwise return price * 0.85.",
+    "questionType": "CODING_TASK",
+    "difficulty": "MEDIUM",
+    "starterCode": "interface DiscountPolicy {\n    double applyDiscount(double price);\n}\n\npublic class StudentDiscount implements DiscountPolicy {\n    // Implement applyDiscount\n}",
+    "evaluationConfig": {
+      "rubric": [
+        {
+          "description": "Implement DiscountPolicy and declare applyDiscount(double price)",
+          "requiredPatterns": ["implements\\s+DiscountPolicy", "double\\s+applyDiscount\\s*\\(\\s*double\\s+price\\s*\\)"],
+          "points": 4
+        },
+        {
+          "description": "Reject negative price with IllegalArgumentException",
+          "requiredPatterns": ["price\\s*<\\s*0", "throw\\s+new\\s+IllegalArgumentException"],
+          "points": 5
+        },
+        {
+          "description": "Return 15% discounted price (price * 0.85)",
+          "requiredPatterns": ["return\\s+.*(0\\.85|0\\.15)"],
+          "points": 6
+        }
+      ]
+    },
+    "maxScore": 15.0,
+    "practiceOnly": false,
+    "explanation": "Implementing an interface binds a concrete class to a contract, while defensive argument validation protects business invariants."
+  },
+  {
+    "skillCode": "SQL",
+    "title": "High-Earning Employees Query",
+    "prompt": "Using the sandbox tables employees(id, name, department_id, salary, hire_year), departments(id, name, location), and projects(id, title, department_id, budget), write a SELECT query returning name and salary of employees earning strictly more than 60000, ordered by salary descending.",
+    "questionType": "SQL_TASK",
+    "difficulty": "EASY",
+    "starterCode": "SELECT name, salary\nFROM employees\n-- add WHERE and ORDER BY",
+    "evaluationConfig": {
+      "expectedQuery": "SELECT name, salary FROM employees WHERE salary > 60000 ORDER BY salary DESC",
+      "ordered": true
+    },
+    "maxScore": 10.0,
+    "practiceOnly": false,
+    "explanation": "Filter rows with WHERE salary > 60000 and sort results descending with ORDER BY salary DESC."
+  },
+  {
+    "skillCode": "SQL",
+    "title": "Department Average Salary Aggregation",
+    "prompt": "Write a SELECT query returning each department's name (aliased as department_name) and its average employee salary (aliased as avg_salary), ordered alphabetically by department_name.",
+    "questionType": "SQL_TASK",
+    "difficulty": "MEDIUM",
+    "starterCode": "SELECT d.name AS department_name, AVG(e.salary) AS avg_salary\nFROM departments d\n-- join employees and group",
+    "evaluationConfig": {
+      "expectedQuery": "SELECT d.name AS department_name, AVG(e.salary) AS avg_salary FROM departments d JOIN employees e ON d.id = e.department_id GROUP BY d.id, d.name ORDER BY d.name ASC",
+      "ordered": true
+    },
+    "maxScore": 15.0,
+    "practiceOnly": false,
+    "explanation": "Join departments with employees on department_id, group by department id and name, and compute AVG(e.salary)."
+  },
+  {
+    "skillCode": "SQL",
+    "title": "WHERE vs HAVING in SQL",
+    "prompt": "Which statement accurately explains the difference between WHERE and HAVING in SQL?",
+    "questionType": "CONCEPT_CHECK",
+    "difficulty": "EASY",
+    "starterCode": "SELECT department_id, COUNT(*)\nFROM employees\nWHERE salary > 40000\nGROUP BY department_id\nHAVING COUNT(*) >= 2;",
+    "evaluationConfig": {
+      "options": [
+        { "key": "A", "text": "WHERE filters individual rows before grouping; HAVING filters grouped aggregates after GROUP BY" },
+        { "key": "B", "text": "HAVING filters individual rows before grouping; WHERE filters grouped aggregates" },
+        { "key": "C", "text": "WHERE and HAVING are interchangeable aliases" },
+        { "key": "D", "text": "HAVING can only be used without GROUP BY" }
+      ],
+      "correctOption": "A"
+    },
+    "maxScore": 10.0,
+    "practiceOnly": false,
+    "explanation": "WHERE filters table rows before GROUP BY executes; HAVING filters aggregated groups produced by GROUP BY."
+  },
+  {
+    "skillCode": "DATA_STRUCTURES",
+    "title": "Collection Lookup Time Complexities",
+    "prompt": "Which option correctly states the average-case time complexity for ArrayList.get(index), HashMap.get(key), and searching an unsorted LinkedList by value?",
+    "questionType": "CONCEPT_CHECK",
+    "difficulty": "EASY",
+    "starterCode": "ArrayList<Integer> list = ...;\nHashMap<String, Integer> map = ...;\nLinkedList<Integer> linked = ...;",
+    "evaluationConfig": {
+      "options": [
+        { "key": "A", "text": "O(n), O(1), O(n)" },
+        { "key": "B", "text": "O(1), O(1), O(n)" },
+        { "key": "C", "text": "O(1), O(log n), O(1)" },
+        { "key": "D", "text": "O(log n), O(1), O(n)" }
+      ],
+      "correctOption": "B"
+    },
+    "maxScore": 10.0,
+    "practiceOnly": false,
+    "explanation": "ArrayList provides O(1) indexed access, HashMap provides O(1) average key lookup, and searching an unsorted LinkedList requires O(n) linear traversal."
+  },
+  {
+    "skillCode": "DATA_STRUCTURES",
+    "title": "Fix Binary Search Infinite Loop",
+    "prompt": "The binary search snippet below can enter an infinite loop or miss single-element ranges. Submit the corrected binarySearch method.",
+    "questionType": "DEBUGGING",
+    "difficulty": "MEDIUM",
+    "starterCode": "public int binarySearch(int[] arr, int target) {\n    int left = 0, right = arr.length - 1;\n    while (left < right) {\n        int mid = left + (right - left) / 2;\n        if (arr[mid] == target) return mid;\n        if (arr[mid] < target) left = mid;\n        else right = mid;\n    }\n    return -1;\n}",
+    "evaluationConfig": {
+      "rules": [
+        {
+          "description": "Use inclusive loop condition left <= right",
+          "pattern": "left\\s*<=\\s*right",
+          "weight": 4
+        },
+        {
+          "description": "Advance left past mid using mid + 1",
+          "pattern": "left\\s*=\\s*mid\\s*\\+\\s*1",
+          "weight": 3
+        },
+        {
+          "description": "Move right below mid using mid - 1",
+          "pattern": "right\\s*=\\s*mid\\s*-\\s*1",
+          "weight": 3
+        }
+      ],
+      "forbiddenPatterns": []
+    },
+    "maxScore": 10.0,
+    "practiceOnly": false,
+    "explanation": "Using left <= right with left = mid + 1 and right = mid - 1 ensures the search window shrinks every iteration and checks single-element intervals."
+  },
+  {
+    "skillCode": "DATA_STRUCTURES",
+    "title": "Detect Duplicates in O(n) Time",
+    "prompt": "Write hasDuplicates(int[] nums) returning true if any integer appears at least twice, using a HashSet for O(n) average time.",
+    "questionType": "CODING_TASK",
+    "difficulty": "MEDIUM",
+    "starterCode": "import java.util.HashSet;\nimport java.util.Set;\n\npublic boolean hasDuplicates(int[] nums) {\n    // Write your O(n) solution here\n}",
+    "evaluationConfig": {
+      "rubric": [
+        {
+          "description": "Instantiate a HashSet<Integer>",
+          "requiredPatterns": ["HashSet<"],
+          "points": 5
+        },
+        {
+          "description": "Loop through nums array",
+          "requiredPatterns": ["for\\s*\\("],
+          "points": 3
+        },
+        {
+          "description": "Detect seen element with contains() or !set.add() and return true",
+          "requiredPatterns": ["(\\.contains\\(|!.*\\.add\\()", "return\\s+true\\s*;"],
+          "points": 4
+        },
+        {
+          "description": "Return false when all elements are unique",
+          "requiredPatterns": ["return\\s+false\\s*;"],
+          "points": 3
+        }
+      ]
+    },
+    "maxScore": 15.0,
+    "practiceOnly": false,
+    "explanation": "HashSet.add(value) returns false if value is already in the set, giving O(1) average per element and O(n) overall time."
+  },
+  {
+    "skillCode": "JAVA_FUNDAMENTALS",
+    "title": "Practice: Null-Safe String Comparison",
+    "prompt": "Fix the NullPointerException risk when role could be null.",
+    "questionType": "DEBUGGING",
+    "difficulty": "EASY",
+    "starterCode": "public boolean isAdmin(String role) {\n    return role.equals(\"ADMIN\");\n}",
+    "evaluationConfig": {
+      "rules": [
+        {
+          "description": "Call \"ADMIN\".equals(role) or guard with role != null",
+          "pattern": "\"ADMIN\"\\.equals\\(\\s*role\\s*\\)|role\\s*!=\\s*null",
+          "weight": 10
+        }
+      ],
+      "forbiddenPatterns": []
+    },
+    "maxScore": 10.0,
+    "practiceOnly": true,
+    "explanation": "Calling \"ADMIN\".equals(role) safely returns false when role is null instead of throwing NullPointerException."
+  },
+  {
+    "skillCode": "JAVA_FUNDAMENTALS",
+    "title": "Practice: Try-Catch-Finally Execution Order",
+    "prompt": "What value does compute() return in the following Java method?",
+    "questionType": "CONCEPT_CHECK",
+    "difficulty": "EASY",
+    "starterCode": "int compute() {\n    try {\n        int x = 10 / 0;\n        return 1;\n    } catch (ArithmeticException e) {\n        return 2;\n    } finally {\n        System.out.println(\"done\");\n    }\n}",
+    "evaluationConfig": {
+      "options": [
+        { "key": "A", "text": "1" },
+        { "key": "B", "text": "2 (and prints done)" },
+        { "key": "C", "text": "Throws uncaught ArithmeticException" },
+        { "key": "D", "text": "Compilation error" }
+      ],
+      "correctOption": "B"
+    },
+    "maxScore": 10.0,
+    "practiceOnly": true,
+    "explanation": "Division by zero throws ArithmeticException, caught by catch (returning 2), and finally always executes before returning."
+  },
+  {
+    "skillCode": "OOP",
+    "title": "Practice: Abstract Class vs Interface",
+    "prompt": "When should you prefer an abstract class over a Java interface?",
+    "questionType": "CONCEPT_CHECK",
+    "difficulty": "EASY",
+    "starterCode": "// Design choice: shared base state vs capability contract",
+    "evaluationConfig": {
+      "options": [
+        { "key": "A", "text": "When unrelated classes share only a capability contract" },
+        { "key": "B", "text": "When closely related subclasses share common mutable fields and constructors" },
+        { "key": "C", "text": "When a class needs to inherit from multiple base classes" },
+        { "key": "D", "text": "Abstract classes cannot declare concrete methods" }
+      ],
+      "correctOption": "B"
+    },
+    "maxScore": 10.0,
+    "practiceOnly": true,
+    "explanation": "Abstract classes can hold instance fields and constructors shared across closely related subclasses, while interfaces define cross-hierarchy contracts."
+  },
+  {
+    "skillCode": "OOP",
+    "title": "Practice: Encapsulated Setter Validation",
+    "prompt": "Implement setSalary(double salary) in Employee so negative salaries throw IllegalArgumentException.",
+    "questionType": "CODING_TASK",
+    "difficulty": "EASY",
+    "starterCode": "public class Employee {\n    private double salary;\n    public void setSalary(double salary) {\n        // Validate and assign\n    }\n}",
+    "evaluationConfig": {
+      "rubric": [
+        {
+          "description": "Check salary < 0 and throw IllegalArgumentException",
+          "requiredPatterns": ["salary\\s*<\\s*0", "IllegalArgumentException"],
+          "points": 5
+        },
+        {
+          "description": "Assign this.salary = salary",
+          "requiredPatterns": ["this\\.salary\\s*=\\s*salary\\s*;"],
+          "points": 5
+        }
+      ]
+    },
+    "maxScore": 10.0,
+    "practiceOnly": true,
+    "explanation": "Validating inputs inside setters prevents invalid object state and preserves encapsulation."
+  },
+  {
+    "skillCode": "SQL",
+    "title": "Practice: Recent Engineering Hires",
+    "prompt": "Write a SELECT query returning employee names (name) for employees in the 'Engineering' department hired in 2023 or later (hire_year >= 2023), ordered by name ASC.",
+    "questionType": "SQL_TASK",
+    "difficulty": "EASY",
+    "starterCode": "SELECT e.name\nFROM employees e\nJOIN departments d ON e.department_id = d.id\n-- add WHERE and ORDER BY",
+    "evaluationConfig": {
+      "expectedQuery": "SELECT e.name FROM employees e JOIN departments d ON e.department_id = d.id WHERE d.name = 'Engineering' AND e.hire_year >= 2023 ORDER BY e.name ASC",
+      "ordered": true
+    },
+    "maxScore": 10.0,
+    "practiceOnly": true,
+    "explanation": "Join employees and departments, filter by d.name = 'Engineering' AND e.hire_year >= 2023, and order by e.name."
+  },
+  {
+    "skillCode": "SQL",
+    "title": "Practice: Departments With Project Counts",
+    "prompt": "Write a SELECT query returning every department's name (department_name) and its number of projects (project_count), including departments with 0 projects, ordered by department_name ASC.",
+    "questionType": "SQL_TASK",
+    "difficulty": "MEDIUM",
+    "starterCode": "SELECT d.name AS department_name, COUNT(p.id) AS project_count\nFROM departments d\n-- use LEFT JOIN so 0-project departments appear",
+    "evaluationConfig": {
+      "expectedQuery": "SELECT d.name AS department_name, COUNT(p.id) AS project_count FROM departments d LEFT JOIN projects p ON d.id = p.department_id GROUP BY d.id, d.name ORDER BY d.name ASC",
+      "ordered": true
+    },
+    "maxScore": 10.0,
+    "practiceOnly": true,
+    "explanation": "LEFT JOIN preserves all departments even when there are no matching projects, and COUNT(p.id) yields 0 for unmatched rows."
+  },
+  {
+    "skillCode": "DATA_STRUCTURES",
+    "title": "Practice: Stack vs Queue Selection",
+    "prompt": "Which data structure is best suited for implementing Undo/Redo history and balanced parentheses checking?",
+    "questionType": "CONCEPT_CHECK",
+    "difficulty": "EASY",
+    "starterCode": "// Choose the matching linear data structure",
+    "evaluationConfig": {
+      "options": [
+        { "key": "A", "text": "Queue (FIFO)" },
+        { "key": "B", "text": "Stack (LIFO)" },
+        { "key": "C", "text": "HashSet" },
+        { "key": "D", "text": "Binary Heap" }
+      ],
+      "correctOption": "B"
+    },
+    "maxScore": 10.0,
+    "practiceOnly": true,
+    "explanation": "Undo history and bracket matching both rely on Last-In, First-Out (LIFO) ordering provided by a Stack."
+  },
+  {
+    "skillCode": "DATA_STRUCTURES",
+    "title": "Practice: In-Place Array Reversal",
+    "prompt": "Complete reverse(int[] arr) using two pointers (left and right) to reverse the array in-place.",
+    "questionType": "CODING_TASK",
+    "difficulty": "EASY",
+    "starterCode": "public void reverse(int[] arr) {\n    int left = 0, right = arr.length - 1;\n    // Swap elements while left < right\n}",
+    "evaluationConfig": {
+      "rubric": [
+        {
+          "description": "Loop while left < right",
+          "requiredPatterns": ["while\\s*\\(\\s*left\\s*<\\s*right\\s*\\)"],
+          "points": 4
+        },
+        {
+          "description": "Swap arr[left] and arr[right] using a temporary variable",
+          "requiredPatterns": ["arr\\[left\\]", "arr\\[right\\]"],
+          "points": 3
+        },
+        {
+          "description": "Advance pointers left++ and right--",
+          "requiredPatterns": ["left\\+\\+", "right--"],
+          "points": 3
+        }
+      ]
+    },
+    "maxScore": 10.0,
+    "practiceOnly": true,
+    "explanation": "Two pointers swap outermost elements and move inward until left >= right in O(n) time and O(1) space."
+  }
+]
