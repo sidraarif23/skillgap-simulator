@@ -5,13 +5,16 @@ import com.skillgap.exception.ApiException;
 import com.skillgap.model.User;
 import com.skillgap.model.enums.UserRole;
 import com.skillgap.repository.UserRepository;
+import com.skillgap.security.GoogleTokenVerifierService;
 import com.skillgap.security.TokenService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.UUID;
+
 /**
- * Handles student/trainer registration, login, and profile retrieval.
+ * Handles student/trainer registration, login, Google Sign-In, and profile retrieval.
  */
 @Service
 public class AuthService {
@@ -19,13 +22,16 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
+    private final GoogleTokenVerifierService googleTokenVerifierService;
 
     public AuthService(UserRepository userRepository,
                        PasswordEncoder passwordEncoder,
-                       TokenService tokenService) {
+                       TokenService tokenService,
+                       GoogleTokenVerifierService googleTokenVerifierService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.tokenService = tokenService;
+        this.googleTokenVerifierService = googleTokenVerifierService;
     }
 
     public AuthDtos.AuthResponse register(AuthDtos.RegisterRequest request) {
@@ -47,10 +53,49 @@ public class AuthService {
         User user = userRepository.findByEmailIgnoreCase(request.email().trim())
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Invalid email or password."));
 
+        if ("GOOGLE".equalsIgnoreCase(user.getAuthProvider())
+                && !passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "This account uses Google Sign-In. Please continue with Google.");
+        }
+
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Invalid email or password.");
         }
         return buildAuthResponse(user);
+    }
+
+    public AuthDtos.AuthResponse authenticateWithGoogle(String credential) {
+        GoogleTokenVerifierService.GoogleUserPayload googleUser = googleTokenVerifierService.verify(credential);
+
+        User user = userRepository.findByGoogleSub(googleUser.sub())
+                .or(() -> userRepository.findByEmailIgnoreCase(googleUser.email()))
+                .orElse(null);
+
+        if (user != null) {
+            if (user.getGoogleSub() != null && !user.getGoogleSub().equals(googleUser.sub())) {
+                throw new ApiException(HttpStatus.CONFLICT, "This email is already linked to a different Google account.");
+            }
+            if (user.getGoogleSub() == null) {
+                user.setGoogleSub(googleUser.sub());
+                user = userRepository.save(user);
+            }
+            return buildAuthResponse(user);
+        }
+
+        User newUser = new User();
+        newUser.setFullName(googleUser.fullName());
+        newUser.setEmail(googleUser.email());
+        newUser.setPasswordHash(passwordEncoder.encode(UUID.randomUUID() + "-" + UUID.randomUUID()));
+        newUser.setUserRole(UserRole.STUDENT);
+        newUser.setAuthProvider("GOOGLE");
+        newUser.setGoogleSub(googleUser.sub());
+
+        User saved = userRepository.save(newUser);
+        return buildAuthResponse(saved);
+    }
+
+    public String getGoogleClientId() {
+        return googleTokenVerifierService.getClientId();
     }
 
     public AuthDtos.UserSummary getCurrentUser(Long userId) {

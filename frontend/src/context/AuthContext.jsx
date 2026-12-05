@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useState } from 'react';
 import {
   api,
   clearAuthSession,
@@ -29,6 +29,14 @@ export function AuthProvider({ children }) {
     return res.user;
   };
 
+  const loginWithGoogle = useCallback(async (credential) => {
+    const res = await api.googleLogin(credential);
+    saveAuthSession(res.token, res.user);
+    setToken(res.token);
+    setUser(res.user);
+    return res.user;
+  }, []);
+
   const logout = () => {
     clearAuthSession();
     setToken(null);
@@ -36,7 +44,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ token, user, isAuthenticated: Boolean(token), login, register, logout }}>
+    <AuthContext.Provider value={{ token, user, isAuthenticated: Boolean(token), login, register, loginWithGoogle, logout }}>
       {children}
     </AuthContext.Provider>
   );

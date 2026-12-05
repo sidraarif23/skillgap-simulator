@@ -31,10 +31,12 @@ public class AuthFilter extends OncePerRequestFilter {
                                     FilterChain filterChain) throws ServletException, IOException {
         String path = request.getRequestURI();
 
-        // Allow CORS preflight, login/register, roles catalog, SQL sandbox schema preview, and H2 console
+        // Allow CORS preflight, login/register/google auth, roles catalog, SQL sandbox schema preview, and H2 console
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())
                 || path.equals("/api/auth/login")
                 || path.equals("/api/auth/register")
+                || path.equals("/api/auth/google")
+                || path.equals("/api/auth/config")
                 || path.startsWith("/api/roles")
                 || path.startsWith("/api/sandbox/")
                 || path.startsWith("/h2-console")

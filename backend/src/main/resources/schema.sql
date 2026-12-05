@@ -7,6 +7,8 @@ CREATE TABLE IF NOT EXISTS users (
     email VARCHAR(160) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     user_role VARCHAR(20) NOT NULL DEFAULT 'STUDENT',
+    auth_provider VARCHAR(20) NOT NULL DEFAULT 'LOCAL',
+    google_sub VARCHAR(128) UNIQUE,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_user_role CHECK (user_role IN ('STUDENT', 'TRAINER'))
 );

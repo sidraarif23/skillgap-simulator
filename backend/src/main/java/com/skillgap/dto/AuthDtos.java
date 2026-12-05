@@ -21,6 +21,14 @@ public final class AuthDtos {
             @NotBlank String password
     ) {}
 
+    public record GoogleLoginRequest(
+            @NotBlank String credential
+    ) {}
+
+    public record AuthConfigResponse(
+            String googleClientId
+    ) {}
+
     public record UserSummary(
             Long id,
             String fullName,

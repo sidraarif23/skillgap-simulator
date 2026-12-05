@@ -29,6 +29,16 @@ public class AuthController {
         return ResponseEntity.ok(authService.login(request));
     }
 
+    @PostMapping("/google")
+    public ResponseEntity<AuthDtos.AuthResponse> googleLogin(@Valid @RequestBody AuthDtos.GoogleLoginRequest request) {
+        return ResponseEntity.ok(authService.authenticateWithGoogle(request.credential()));
+    }
+
+    @GetMapping("/config")
+    public ResponseEntity<AuthDtos.AuthConfigResponse> config() {
+        return ResponseEntity.ok(new AuthDtos.AuthConfigResponse(authService.getGoogleClientId()));
+    }
+
     @GetMapping("/me")
     public ResponseEntity<AuthDtos.UserSummary> me(HttpServletRequest request) {
         Long userId = (Long) request.getAttribute(AuthFilter.USER_ID_ATTR);

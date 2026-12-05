@@ -22,5 +22,6 @@ app:
     # Override via APP_AUTH_SECRET environment variable in production
     secret: ${APP_AUTH_SECRET:skillgap-dev-secret-change-me-in-production-32bytes}
     token-ttl-hours: 24
+    google-client-id: ${GOOGLE_CLIENT_ID:}
   cors:
     allowed-origins: http://localhost:5173,http://127.0.0.1:5173
