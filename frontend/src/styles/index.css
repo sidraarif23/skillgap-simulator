@@ -42,6 +42,8 @@ a {
 }
 
 .topbar {
+  position: relative;
+  z-index: 2;
   background: var(--emerald-900);
   color: #ffffff;
   padding: 0.85rem 1.5rem;
@@ -355,4 +357,53 @@ table.data-table th {
   background: var(--emerald-100);
   color: var(--emerald-900);
   font-weight: 700;
+}
+
+/* Authentication page subtle academic doodle backdrop */
+.auth-page-wrapper {
+  position: relative;
+  min-height: calc(100vh - 110px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 0 2rem;
+}
+
+.auth-card-foreground {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 460px;
+}
+
+.auth-card-elevated {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 14px 36px rgba(15, 61, 50, 0.12);
+}
+
+.auth-doodle-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(circle at 12% 20%, rgba(16, 185, 129, 0.10), transparent 32%),
+    radial-gradient(circle at 88% 78%, rgba(14, 165, 233, 0.09), transparent 34%),
+    radial-gradient(rgba(22, 81, 67, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 26px 26px;
+}
+
+.auth-doodle {
+  position: absolute;
+  opacity: 0.62;
+  filter: drop-shadow(0 4px 10px rgba(15, 61, 50, 0.08));
+}
+
+@media (max-width: 960px) {
+  .auth-doodle {
+    opacity: 0.42;
+  }
 }

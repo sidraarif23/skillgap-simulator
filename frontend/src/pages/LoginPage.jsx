@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
+import StudyDoodleBackground from '../components/StudyDoodleBackground';
 import { useAuth } from '../context/AuthContext';
 
 export default function LoginPage() {
@@ -144,8 +145,10 @@ export default function LoginPage() {
   };
 
   return (
-    <div style={{ maxWidth: 460, margin: '2rem auto' }}>
-      <div className="card">
+    <div className="auth-page-wrapper">
+      <StudyDoodleBackground />
+      <div className="auth-card-foreground">
+        <div className="card auth-card-elevated">
         <h1 style={{ marginTop: 0, color: 'var(--emerald-900)', fontSize: '1.5rem' }}>
           {mode === 'login'
             ? 'Sign In to SkillGap Simulator'
@@ -339,6 +342,7 @@ export default function LoginPage() {
             </div>
           </>
         )}
+        </div>
       </div>
     </div>
   );
