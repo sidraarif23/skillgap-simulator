@@ -11,7 +11,6 @@ export default function LoginPage() {
   const [resetCode, setResetCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [infoMessage, setInfoMessage] = useState('');
-  const [devResetCode, setDevResetCode] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [googleClientId, setGoogleClientId] = useState(
@@ -92,7 +91,6 @@ export default function LoginPage() {
     setError('');
     if (nextMode === 'login' || nextMode === 'register') {
       setInfoMessage('');
-      setDevResetCode('');
     }
   };
 
@@ -111,8 +109,7 @@ export default function LoginPage() {
       } else if (mode === 'forgot') {
         const res = await api.forgotPassword(email);
         setInfoMessage(res.message);
-        setDevResetCode(res.devResetCode || '');
-        setResetCode(res.devResetCode || '');
+        setResetCode('');
         setMode('reset');
       } else if (mode === 'reset') {
         const res = await api.resetPassword({
@@ -123,7 +120,6 @@ export default function LoginPage() {
         setPassword('');
         setResetCode('');
         setNewPassword('');
-        setDevResetCode('');
         setInfoMessage(res.message);
         setMode('login');
       }
@@ -188,11 +184,6 @@ export default function LoginPage() {
 
         {error && <div className="alert alert-error">{error}</div>}
         {infoMessage && <div className="alert alert-success">{infoMessage}</div>}
-        {devResetCode && mode === 'reset' && (
-          <div className="alert alert-info" style={{ fontSize: '0.84rem' }}>
-            SMTP email is not configured — Dev Reset Code: <strong><code>{devResetCode}</code></strong> (valid for 15 minutes)
-          </div>
-        )}
 
         <form onSubmit={handleSubmit}>
           {mode === 'register' && (

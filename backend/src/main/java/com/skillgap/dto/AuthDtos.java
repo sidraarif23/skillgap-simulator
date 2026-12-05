@@ -34,8 +34,7 @@ public final class AuthDtos {
     ) {}
 
     public record ForgotPasswordResponse(
-            String message,
-            String devResetCode
+            String message
     ) {}
 
     public record ResetPasswordRequest(

@@ -35,7 +35,6 @@ app:
     token-ttl-hours: 24
     google-client-id: ${GOOGLE_CLIENT_ID:}
     reset-token-ttl-minutes: 15
-    reset-mail-from: ${MAIL_FROM:noreply@skillgap.edu}
-    reset-fallback-preview: ${RESET_EMAIL_FALLBACK_PREVIEW:true}
+    reset-mail-from: ${MAIL_FROM:${MAIL_USERNAME:noreply@skillgap.edu}}
   cors:
     allowed-origins: http://localhost:5173,http://127.0.0.1:5173

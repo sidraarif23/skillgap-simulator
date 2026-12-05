@@ -44,7 +44,6 @@ public class PasswordResetService {
     private final String mailHost;
     private final String mailFrom;
     private final long ttlMinutes;
-    private final boolean exposeFallbackCode;
 
     public PasswordResetService(
             UserRepository userRepository,
@@ -53,8 +52,7 @@ public class PasswordResetService {
             ObjectProvider<JavaMailSender> mailSenderProvider,
             @Value("${spring.mail.host:}") String mailHost,
             @Value("${app.auth.reset-mail-from:noreply@skillgap.edu}") String mailFrom,
-            @Value("${app.auth.reset-token-ttl-minutes:15}") long ttlMinutes,
-            @Value("${app.auth.reset-fallback-preview:true}") boolean exposeFallbackCode) {
+            @Value("${app.auth.reset-token-ttl-minutes:15}") long ttlMinutes) {
         this.userRepository = userRepository;
         this.tokenRepository = tokenRepository;
         this.passwordEncoder = passwordEncoder;
@@ -62,15 +60,21 @@ public class PasswordResetService {
         this.mailHost = mailHost != null ? mailHost.trim() : "";
         this.mailFrom = mailFrom;
         this.ttlMinutes = ttlMinutes;
-        this.exposeFallbackCode = exposeFallbackCode;
     }
 
     @Transactional
     public AuthDtos.ForgotPasswordResponse requestReset(String email) {
+        if (!isSmtpConfigured()) {
+            throw new ApiException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "Email service is not configured. Set MAIL_HOST, MAIL_PORT, MAIL_USERNAME, and MAIL_PASSWORD in .env and restart the backend."
+            );
+        }
+
         String normalizedEmail = email.trim().toLowerCase();
         Optional<User> userOpt = userRepository.findByEmailIgnoreCase(normalizedEmail);
         if (userOpt.isEmpty()) {
-            return new AuthDtos.ForgotPasswordResponse(GENERIC_FORGOT_MSG, null);
+            return new AuthDtos.ForgotPasswordResponse(GENERIC_FORGOT_MSG);
         }
 
         User user = userOpt.get();
@@ -83,14 +87,8 @@ public class PasswordResetService {
         resetToken.setExpiresAt(Instant.now().plus(ttlMinutes, ChronoUnit.MINUTES));
         tokenRepository.save(resetToken);
 
-        if (isSmtpConfigured()) {
-            sendResetEmail(user.getEmail(), code);
-            return new AuthDtos.ForgotPasswordResponse(GENERIC_FORGOT_MSG, null);
-        }
-
-        log.info("[PASSWORD RESET] Reset code for {} (valid {} min): {}", user.getEmail(), ttlMinutes, code);
-        String preview = exposeFallbackCode ? code : null;
-        return new AuthDtos.ForgotPasswordResponse(GENERIC_FORGOT_MSG, preview);
+        sendResetEmail(user.getEmail(), code);
+        return new AuthDtos.ForgotPasswordResponse(GENERIC_FORGOT_MSG);
     }
 
     @Transactional
