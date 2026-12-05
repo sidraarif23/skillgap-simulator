@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Run SkillGap Backend (Dev H2)",
+      "request": "launch",
+      "mainClass": "com.skillgap.SkillGapApplication",
+      "projectName": "skillgap-simulator",
+      "args": "--spring.profiles.active=dev"
+    },
+    {
+      "type": "java",
+      "name": "Run SkillGap Backend (MySQL)",
+      "request": "launch",
+      "mainClass": "com.skillgap.SkillGapApplication",
+      "projectName": "skillgap-simulator",
+      "args": "--spring.profiles.active=mysql"
+    }
+  ]
+}
