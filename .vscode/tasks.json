@@ -2,9 +2,19 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Start Backend (Dev - H2)",
+      "label": "Start Backend (Supabase)",
       "type": "shell",
       "command": ".\\mvnw.cmd spring-boot:run",
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Start Backend (Dev - H2)",
+      "type": "shell",
+      "command": ".\\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=dev",
       "options": {
         "cwd": "${workspaceFolder}/backend"
       },
@@ -47,7 +57,7 @@
     {
       "label": "Start Full Stack (Backend + Frontend)",
       "dependsOn": [
-        "Start Backend (Dev - H2)",
+        "Start Backend (Supabase)",
         "Start Frontend (Vite)"
       ],
       "dependsOrder": "parallel",

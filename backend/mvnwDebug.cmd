@@ -22,6 +22,6 @@
 @REM ----------------------------------------------------------------------------
 
 @SET __MVNW_ARG0_NAME__=%~nx0
-@%~dp0mvnw.cmd %*
+@"%~dp0mvnw.cmd" %*
 @echo "Cannot find %~dp0mvnw.cmd" >&2
 @cmd /c exit /b 2

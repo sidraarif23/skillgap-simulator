@@ -2,5 +2,8 @@
   "java.configuration.updateBuildConfiguration": "automatic",
   "maven.terminal.useJavaHome": true,
   "editor.tabSize": 2,
-  "files.eol": "\n"
+  "files.eol": "\n",
+  "json.schemaDownload.trustedDomains": {
+    "https://supabase.com/schemas/": true
+  }
 }

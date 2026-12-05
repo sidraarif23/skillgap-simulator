@@ -3,6 +3,14 @@
   "configurations": [
     {
       "type": "java",
+      "name": "Run SkillGap Backend (Supabase)",
+      "request": "launch",
+      "mainClass": "com.skillgap.SkillGapApplication",
+      "projectName": "skillgap-simulator",
+      "args": "--spring.profiles.active=supabase"
+    },
+    {
+      "type": "java",
       "name": "Run SkillGap Backend (Dev H2)",
       "request": "launch",
       "mainClass": "com.skillgap.SkillGapApplication",

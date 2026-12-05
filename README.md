@@ -7,7 +7,7 @@ SkillGap Simulator evaluates practical readiness for entry-level technical roles
 ## Tech Stack
 - **Frontend**: React 19 + React Router + Vite (`frontend/`)
 - **Backend**: Java 21 + Spring Boot 3.4 (`backend/`) with Maven Wrapper (`mvnw.cmd`)
-- **Database**: MySQL 8 (`mysql` profile) + H2 in MySQL compatibility mode (`dev` profile, zero setup)
+- **Database**: Supabase (PostgreSQL, default `supabase` profile) + H2 in-memory (`dev` profile for tests/offline) + MySQL 8 (`mysql` profile)
 - **Evaluation**: Deterministic rule-based rubric checks + isolated read-only SQL sandbox (no arbitrary Java code execution)
 
 ## Project Structure
@@ -28,8 +28,11 @@ skillgap-simulator/
 │       │   └── service/      # Role, Assessment, Report & Progress business logic
 │       └── resources/
 │           ├── application.yml
+│           ├── application-supabase.yml
 │           ├── application-dev.yml
 │           ├── application-mysql.yml
+│           ├── schema-postgres.sql
+│           ├── data-postgres.sql
 │           ├── schema.sql
 │           ├── data.sql
 │           └── seed/questions.json
@@ -41,20 +44,32 @@ skillgap-simulator/
 │       ├── pages/            # Login, Roles/Skill Map, Assessment, Report, Progress History
 │       └── styles/           # Clean emerald academic theme
 └── database/
+    ├── schema-postgres.sql   # Standalone PostgreSQL / Supabase schema reference
     └── schema.sql            # Standalone MySQL 8 / H2 schema reference
 ```
 
-## Quick Start (Zero-Setup `dev` Mode)
+## Quick Start (Supabase PostgreSQL Mode — Default)
 
-### 1. Start the Backend (Port `8080`)
+### 1. Configure Supabase Credentials
+1. In your Supabase Dashboard, go to **Connect** → **Session pooler** (port `5432`, IPv4-compatible) or **Transaction pooler** (port `6543`).
+2. Copy `.env.example` to `.env` in `skillgap-simulator/` (or `backend/.env`) and fill in your credentials:
+   ```properties
+   SUPABASE_DB_HOST=aws-0-YOUR-REGION.pooler.supabase.com
+   SUPABASE_DB_PORT=5432
+   SUPABASE_DB_NAME=postgres
+   SUPABASE_DB_USER=postgres.YOUR_PROJECT_REF
+   SUPABASE_DB_PASSWORD=YOUR_SUPABASE_DB_PASSWORD
+   ```
+
+### 2. Start the Backend (Port `8080`)
 ```powershell
 cd backend
 .\mvnw.cmd spring-boot:run
 ```
-- Runs with the `dev` profile (H2 in-memory MySQL mode).
-- Automatically creates tables (`schema.sql`), seeds the role/skills (`data.sql`), loads 20 questions (`seed/questions.json`), and creates demo accounts.
+- Runs with the `supabase` profile by default (connects to Supabase PostgreSQL over SSL).
+- Automatically creates tables (`schema-postgres.sql`), seeds the role/skills (`data-postgres.sql`), loads 20 questions (`seed/questions.json`), and creates demo accounts.
 
-### 2. Start the Frontend (Port `5173`)
+### 3. Start the Frontend (Port `5173`)
 ```powershell
 cd frontend
 npm install
@@ -62,14 +77,9 @@ npm run dev
 ```
 Open `http://localhost:5173` in your browser and click **One-Click Demo Student Login** (`student@skillgap.edu` / `student123`), or register a new student account.
 
-## Switching to Local MySQL 8 (XAMPP / MySQL Workbench)
-1. Ensure MySQL Server is running on `localhost:3306`.
-2. Run the backend with the `mysql` profile (creates `skillgap_simulator` automatically if missing):
-   ```powershell
-   cd backend
-   .\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=mysql
-   ```
-   Set `MYSQL_USER` / `MYSQL_PASSWORD` environment variables if your MySQL credentials differ from `root` with an empty password.
+## Offline / Local Profiles (`dev` H2 or `mysql`)
+- **In-memory H2 (`dev`)**: `.\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=dev`
+- **Local MySQL 8 (`mysql`)**: `.\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=mysql` (uses `MYSQL_USER` / `MYSQL_PASSWORD`)
 
 ## Running Backend Tests
 ```powershell
