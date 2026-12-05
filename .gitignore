@@ -1,0 +1,21 @@
+# Maven / Spring Boot
+backend/target/
+*.jar
+*.war
+*.class
+
+# Node / Vite / React
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Environment & local secrets
+.env
+.env.*
+*.log
+
+# OS & IDE noise
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
