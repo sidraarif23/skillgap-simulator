@@ -4,6 +4,7 @@ import StudyDoodleBackground from './components/StudyDoodleBackground';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import AssessmentPage from './pages/AssessmentPage';
 import DashboardRolesPage from './pages/DashboardRolesPage';
+import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import ProgressPage from './pages/ProgressPage';
 import ReportPage from './pages/ReportPage';
@@ -16,9 +17,20 @@ function ProtectedRoute({ children }) {
   return children;
 }
 
+function HomeRoute() {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? <DashboardRolesPage /> : <LandingPage />;
+}
+
 function AppShell() {
+  const { isAuthenticated } = useAuth();
   const { pathname } = useLocation();
-  const doodleVariant = pathname === '/login' ? 'auth' : 'inner';
+  const doodleVariant =
+    pathname === '/login'
+      ? 'auth'
+      : pathname === '/welcome' || (pathname === '/' && !isAuthenticated)
+        ? 'landing'
+        : 'inner';
 
   return (
     <div className="app-shell">
@@ -26,15 +38,9 @@ function AppShell() {
       <Navbar />
       <main className="main-container">
         <Routes>
+          <Route path="/" element={<HomeRoute />} />
+          <Route path="/welcome" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
-          <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <DashboardRolesPage />
-              </ProtectedRoute>
-            }
-          />
           <Route
             path="/attempts/:attemptId"
             element={

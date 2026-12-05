@@ -1,4 +1,4 @@
-import { NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function Navbar() {
@@ -7,17 +7,17 @@ export default function Navbar() {
 
   const handleLogout = () => {
     logout();
-    navigate('/login');
+    navigate('/');
   };
 
   return (
     <header className="topbar">
-      <div className="topbar-brand">
+      <Link to="/" className="topbar-brand">
         <span>SKILLGAP SIMULATOR</span>
         <span className="topbar-sub">Evidence-Based Job-Readiness Platform</span>
-      </div>
+      </Link>
 
-      {isAuthenticated && (
+      {isAuthenticated ? (
         <nav className="topbar-nav">
           <NavLink to="/" end>
             Roles &amp; Skill Map
@@ -31,6 +31,13 @@ export default function Navbar() {
           <button type="button" className="btn btn-secondary btn-sm" onClick={handleLogout}>
             Sign Out
           </button>
+        </nav>
+      ) : (
+        <nav className="topbar-nav">
+          <NavLink to="/login">Sign In</NavLink>
+          <Link to="/login?mode=register" className="btn btn-secondary btn-sm">
+            Get Started
+          </Link>
         </nav>
       )}
     </header>

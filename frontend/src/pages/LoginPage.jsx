@@ -1,10 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 
 export default function LoginPage() {
-  const [mode, setMode] = useState('login');
+  const [searchParams] = useSearchParams();
+  const [mode, setMode] = useState(() =>
+    searchParams.get('mode') === 'register' ? 'register' : 'login'
+  );
+
+  useEffect(() => {
+    const paramMode = searchParams.get('mode');
+    if (paramMode === 'register' || paramMode === 'login') {
+      setMode(paramMode);
+    }
+  }, [searchParams]);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

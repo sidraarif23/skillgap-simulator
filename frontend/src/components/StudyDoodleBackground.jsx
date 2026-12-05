@@ -1,10 +1,8 @@
 import { useMemo } from 'react';
 
 /**
- * 50 distinct, stylish duotone SVG doodles (no repeats) representing college,
+ * 85 distinct, stylish duotone SVG doodles (no repeats) representing college,
  * study, books, coding, and placement prep.
- * - "auth" variant: 28 doodles across a 7x4 full-page grid.
- * - "inner" variant: all 50 miniature doodles across a dense 10x5 full-page grid.
  */
 const DOODLE_ITEMS = [
   {
@@ -584,6 +582,392 @@ const DOODLE_ITEMS = [
       </svg>
     ),
   },
+  {
+    id: 'academic-shield',
+    size: 94,
+    svg: (
+      <svg viewBox="0 0 110 120" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M55 18L88 30V58C88 78 73 94 55 102C37 94 22 78 22 58V30L55 18Z" fill="#a7f3d0" stroke="#065f46" />
+        <path d="M42 58L51 67L70 46" stroke="#047857" strokeWidth="2.8" />
+      </svg>
+    ),
+  },
+  {
+    id: 'pushpin',
+    size: 84,
+    svg: (
+      <svg viewBox="0 0 100 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M36 22H64L59 48L72 60H28L41 48L36 22Z" fill="#fda4af" stroke="#be123c" />
+        <path d="M50 60V92" stroke="#475569" strokeWidth="2.6" />
+      </svg>
+    ),
+  },
+  {
+    id: 'wireless-mouse',
+    size: 86,
+    svg: (
+      <svg viewBox="0 0 100 120" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="28" y="20" width="44" height="76" rx="22" fill="#e0f2fe" stroke="#0369a1" />
+        <path d="M50 20V50M28 50H72" stroke="#0369a1" />
+        <rect x="46" y="30" width="8" height="14" rx="4" fill="#38bdf8" />
+      </svg>
+    ),
+  },
+  {
+    id: 'coffee-togo',
+    size: 90,
+    svg: (
+      <svg viewBox="0 0 100 120" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M26 36H74L68 98H32L26 36Z" fill="#fef3c7" stroke="#92400e" />
+        <path d="M22 30H78L74 36H26L22 30ZM32 22H68L71 30H29L32 22Z" fill="#e2e8f0" stroke="#475569" />
+        <path d="M29 54H71L69 76H31L29 54Z" fill="#6ee7b7" stroke="#065f46" />
+      </svg>
+    ),
+  },
+  {
+    id: 'desk-calendar',
+    size: 96,
+    svg: (
+      <svg viewBox="0 0 110 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="20" y="26" width="70" height="64" rx="8" fill="#ffffff" stroke="#334155" />
+        <path d="M20 42H90" stroke="#be123c" />
+        <rect x="20" y="26" width="70" height="16" rx="6" fill="#fda4af" stroke="#be123c" />
+        <path d="M38 18V32M72 18V32M34 56H44M52 56H62M70 56H78M34 72H44M52 72H62" stroke="#475569" strokeWidth="2.4" />
+      </svg>
+    ),
+  },
+  {
+    id: 'pie-chart',
+    size: 92,
+    svg: (
+      <svg viewBox="0 0 110 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="55" cy="55" r="32" fill="#bae6fd" stroke="#0369a1" />
+        <path d="M55 55V23A32 32 0 0 1 87 55Z" fill="#fde047" stroke="#b45309" />
+        <path d="M55 55H87A32 32 0 0 1 64 85Z" fill="#6ee7b7" stroke="#065f46" />
+      </svg>
+    ),
+  },
+  {
+    id: 'graph-nodes',
+    size: 98,
+    svg: (
+      <svg viewBox="0 0 120 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M34 34L84 28M34 34L44 82M84 28L88 78M44 82L88 78M34 34L88 78" stroke="#64748b" />
+        <circle cx="34" cy="34" r="10" fill="#c4b5fd" stroke="#5b21b6" />
+        <circle cx="84" cy="28" r="9" fill="#99f6e4" stroke="#0f766e" />
+        <circle cx="44" cy="82" r="9" fill="#fde68a" stroke="#b45309" />
+        <circle cx="88" cy="78" r="10" fill="#bae6fd" stroke="#0369a1" />
+      </svg>
+    ),
+  },
+  {
+    id: 'binary-tree',
+    size: 98,
+    svg: (
+      <svg viewBox="0 0 120 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M60 28L36 58M60 28L84 58M36 58L22 86M36 58L50 86M84 58L98 86" stroke="#334155" />
+        <circle cx="60" cy="24" r="9" fill="#6ee7b7" stroke="#065f46" />
+        <circle cx="36" cy="58" r="8" fill="#bae6fd" stroke="#0369a1" />
+        <circle cx="84" cy="58" r="8" fill="#bae6fd" stroke="#0369a1" />
+        <circle cx="22" cy="86" r="7" fill="#fde68a" stroke="#b45309" />
+        <circle cx="50" cy="86" r="7" fill="#fde68a" stroke="#b45309" />
+        <circle cx="98" cy="86" r="7" fill="#fde68a" stroke="#b45309" />
+      </svg>
+    ),
+  },
+  {
+    id: 'curly-braces',
+    size: 92,
+    svg: (
+      <svg viewBox="0 0 110 100" fill="none" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M40 20C32 20 30 25 30 32V42C30 47 24 50 20 50C24 50 30 53 30 58V68C30 75 32 80 40 80" stroke="#5b21b6" />
+        <path d="M70 20C78 20 80 25 80 32V42C80 47 86 50 90 50C86 50 80 53 80 58V68C80 75 78 80 70 80" stroke="#0f766e" />
+        <circle cx="55" cy="50" r="4.5" fill="#f59e0b" stroke="none" />
+      </svg>
+    ),
+  },
+  {
+    id: 'pink-eraser',
+    size: 88,
+    svg: (
+      <svg viewBox="0 0 110 90" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M20 56L54 22L86 44L52 78L20 56Z" fill="#fda4af" stroke="#be123c" />
+        <path d="M38 38L70 60" stroke="#0369a1" />
+        <path d="M20 56L38 38L70 60L52 78L20 56Z" fill="#bae6fd" stroke="#0369a1" />
+      </svg>
+    ),
+  },
+  {
+    id: 'scissors',
+    size: 92,
+    svg: (
+      <svg viewBox="0 0 110 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="32" cy="76" r="11" fill="#99f6e4" stroke="#0f766e" />
+        <circle cx="72" cy="76" r="11" fill="#99f6e4" stroke="#0f766e" />
+        <path d="M39 67L74 22M65 67L30 22" stroke="#475569" strokeWidth="2.6" />
+      </svg>
+    ),
+  },
+  {
+    id: 'student-id',
+    size: 96,
+    svg: (
+      <svg viewBox="0 0 120 100" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="18" y="24" width="84" height="56" rx="8" fill="#ecfdf5" stroke="#065f46" />
+        <circle cx="40" cy="48" r="10" fill="#fde68a" stroke="#b45309" />
+        <path d="M28 68C32 61 48 61 52 68M62 42H90M62 54H86M62 66H78" stroke="#065f46" />
+      </svg>
+    ),
+  },
+  {
+    id: 'hourglass',
+    size: 86,
+    svg: (
+      <svg viewBox="0 0 100 120" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M26 20H74M26 100H74" stroke="#334155" strokeWidth="3" />
+        <path d="M32 20V38C32 50 50 56 50 60C50 64 32 70 32 82V100H68V82C68 70 50 64 50 60C50 56 68 50 68 38V20H32Z" fill="#fef3c7" stroke="#b45309" />
+        <path d="M38 88H62L66 100H34L38 88Z" fill="#fbbf24" />
+      </svg>
+    ),
+  },
+  {
+    id: 'megaphone',
+    size: 94,
+    svg: (
+      <svg viewBox="0 0 120 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M24 48L82 26V80L24 58V48Z" fill="#fed7aa" stroke="#9a3412" />
+        <path d="M38 63L44 88H56L50 67" fill="#fca5a5" stroke="#be123c" />
+        <path d="M92 42L102 38M94 54H106M92 66L102 70" stroke="#f59e0b" strokeWidth="2.4" />
+      </svg>
+    ),
+  },
+  {
+    id: 'stack-blocks',
+    size: 94,
+    svg: (
+      <svg viewBox="0 0 110 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="26" y="72" width="58" height="18" rx="4" fill="#bae6fd" stroke="#0369a1" />
+        <rect x="26" y="48" width="58" height="18" rx="4" fill="#a7f3d0" stroke="#065f46" />
+        <rect x="30" y="22" width="58" height="18" rx="4" transform="rotate(-6 59 31)" fill="#fde68a" stroke="#b45309" />
+      </svg>
+    ),
+  },
+  {
+    id: 'paper-sheets',
+    size: 94,
+    svg: (
+      <svg viewBox="0 0 110 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="30" y="20" width="56" height="68" rx="6" fill="#e2e8f0" stroke="#475569" />
+        <rect x="22" y="28" width="56" height="68" rx="6" fill="#ffffff" stroke="#0f766e" />
+        <path d="M32 44H68M32 58H68M32 72H56" stroke="#14b8a6" />
+      </svg>
+    ),
+  },
+  {
+    id: 'sharpener',
+    size: 86,
+    svg: (
+      <svg viewBox="0 0 100 100" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M24 26H76C70 42 70 58 76 74H24C30 58 30 42 24 26Z" fill="#fde047" stroke="#a16207" />
+        <rect x="44" y="34" width="12" height="32" rx="3" fill="#cbd5e1" stroke="#475569" />
+        <circle cx="50" cy="50" r="2.5" fill="#475569" />
+      </svg>
+    ),
+  },
+  {
+    id: 'open-spiral',
+    size: 102,
+    svg: (
+      <svg viewBox="0 0 120 100" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="18" y="24" width="84" height="58" rx="6" fill="#fef9c3" stroke="#854d0e" />
+        <path d="M60 24V82M28 40H50M28 54H50M70 40H92M70 54H92" stroke="#ca8a04" />
+        <path d="M56 34H64M56 48H64M56 62H64M56 74H64" stroke="#334155" strokeWidth="2.6" />
+      </svg>
+    ),
+  },
+  {
+    id: 'award-ribbon',
+    size: 88,
+    svg: (
+      <svg viewBox="0 0 100 120" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M38 66L30 100L50 90L70 100L62 66" fill="#c4b5fd" stroke="#5b21b6" />
+        <circle cx="50" cy="44" r="24" fill="#fde047" stroke="#b45309" />
+        <path d="M50 30L54 40H64L56 46L59 56L50 50L41 56L44 46L36 40H46L50 30Z" fill="#fb7185" stroke="#be123c" />
+      </svg>
+    ),
+  },
+  {
+    id: 'clipboard-pen',
+    size: 96,
+    svg: (
+      <svg viewBox="0 0 120 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="20" y="24" width="58" height="72" rx="7" fill="#ccfbf1" stroke="#0f766e" />
+        <rect x="38" y="16" width="22" height="12" rx="4" fill="#94a3b8" stroke="#334155" />
+        <path d="M32 46H66M32 60H66M32 74H54" stroke="#0f766e" />
+        <path d="M88 32L98 32L98 82L93 92L88 82Z" fill="#fde047" stroke="#b45309" />
+      </svg>
+    ),
+  },
+  {
+    id: 'set-square',
+    size: 92,
+    svg: (
+      <svg viewBox="0 0 110 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M22 86V22L86 86H22Z" fill="#a7f3d0" stroke="#065f46" />
+        <path d="M36 72V50L58 72H36Z" fill="#f4f7f6" stroke="#065f46" />
+      </svg>
+    ),
+  },
+  {
+    id: 'ring-binder',
+    size: 94,
+    svg: (
+      <svg viewBox="0 0 110 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="24" y="20" width="62" height="72" rx="7" fill="#bae6fd" stroke="#0369a1" />
+        <path d="M38 20V92" stroke="#0369a1" />
+        <circle cx="56" cy="52" r="10" fill="#fef3c7" stroke="#b45309" />
+        <path d="M18 34H30M18 56H30M18 78H30" stroke="#334155" strokeWidth="2.6" />
+      </svg>
+    ),
+  },
+  {
+    id: 'gold-key',
+    size: 92,
+    svg: (
+      <svg viewBox="0 0 120 90" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="36" cy="45" r="16" fill="#fde047" stroke="#b45309" />
+        <circle cx="36" cy="45" r="6" fill="#f4f7f6" stroke="#b45309" />
+        <path d="M52 45H100M82 45V58M94 45V55" stroke="#b45309" strokeWidth="3" />
+      </svg>
+    ),
+  },
+  {
+    id: 'magnet',
+    size: 88,
+    svg: (
+      <svg viewBox="0 0 110 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M28 32V60C28 76 40 88 55 88C70 88 82 76 82 60V32H66V60C66 67 61 72 55 72C49 72 44 67 44 60V32H28Z" fill="#fda4af" stroke="#be123c" />
+        <path d="M28 32H44V44H28ZM66 32H82V44H66Z" fill="#e2e8f0" stroke="#475569" />
+      </svg>
+    ),
+  },
+  {
+    id: 'target-goal',
+    size: 92,
+    svg: (
+      <svg viewBox="0 0 110 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="55" cy="55" r="32" fill="#fecdd3" stroke="#be123c" />
+        <circle cx="55" cy="55" r="20" fill="#ffffff" stroke="#be123c" />
+        <circle cx="55" cy="55" r="9" fill="#fb7185" stroke="#9f1239" />
+        <path d="M62 48L88 22M80 22H88V30" stroke="#0f766e" strokeWidth="2.6" />
+      </svg>
+    ),
+  },
+  {
+    id: 'stopwatch',
+    size: 88,
+    svg: (
+      <svg viewBox="0 0 110 120" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M46 18H64M55 18V26M78 34L86 28" stroke="#334155" strokeWidth="2.6" />
+        <circle cx="55" cy="64" r="30" fill="#d1fae5" stroke="#065f46" />
+        <path d="M55 46V64L68 70" stroke="#047857" strokeWidth="2.6" />
+      </svg>
+    ),
+  },
+  {
+    id: 'paintbrush',
+    size: 94,
+    svg: (
+      <svg viewBox="0 0 110 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M36 66L76 22C80 18 86 22 82 28L46 74L36 66Z" fill="#fde68a" stroke="#92400e" />
+        <path d="M22 86C22 74 30 68 38 68C44 68 48 73 48 78C48 86 38 92 22 86Z" fill="#fb7185" stroke="#be123c" />
+      </svg>
+    ),
+  },
+  {
+    id: 'code-tags',
+    size: 98,
+    svg: (
+      <svg viewBox="0 0 120 90" fill="none" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M38 26L18 45L38 64" stroke="#0f766e" />
+        <path d="M82 26L102 45L82 64" stroke="#0369a1" />
+        <path d="M68 20L52 70" stroke="#be123c" />
+      </svg>
+    ),
+  },
+  {
+    id: 'save-disk',
+    size: 88,
+    svg: (
+      <svg viewBox="0 0 110 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M22 22H76L88 34V88H22V22Z" fill="#bae6fd" stroke="#0369a1" />
+        <rect x="34" y="22" width="32" height="22" rx="2" fill="#e2e8f0" stroke="#475569" />
+        <rect x="32" y="58" width="46" height="30" rx="3" fill="#ffffff" stroke="#0369a1" />
+      </svg>
+    ),
+  },
+  {
+    id: 'brain-idea',
+    size: 94,
+    svg: (
+      <svg viewBox="0 0 120 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M58 26C44 22 30 32 32 46C22 50 22 66 32 72C34 84 48 88 58 82V26Z" fill="#fecdd3" stroke="#be123c" />
+        <path d="M62 26C76 22 90 32 88 46C98 50 98 66 88 72C86 84 72 88 62 82V26Z" fill="#fda4af" stroke="#be123c" />
+      </svg>
+    ),
+  },
+  {
+    id: 'feather-quill',
+    size: 96,
+    svg: (
+      <svg viewBox="0 0 110 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M86 20C58 24 38 44 30 78L22 92L38 84C68 74 84 52 86 20Z" fill="#ddd6fe" stroke="#5b21b6" />
+        <path d="M24 90L74 34" stroke="#4c1d95" />
+      </svg>
+    ),
+  },
+  {
+    id: 'compass-rose',
+    size: 92,
+    svg: (
+      <svg viewBox="0 0 110 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="55" cy="55" r="32" fill="#ccfbf1" stroke="#0f766e" />
+        <path d="M55 30L64 55L55 80L46 55L55 30Z" fill="#fde047" stroke="#b45309" />
+        <circle cx="55" cy="55" r="4" fill="#0f766e" />
+      </svg>
+    ),
+  },
+  {
+    id: 'link-chain',
+    size: 92,
+    svg: (
+      <svg viewBox="0 0 120 90" fill="none" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="18" y="30" width="44" height="28" rx="14" fill="#e0e7ff" stroke="#4338ca" />
+        <rect x="58" y="30" width="44" height="28" rx="14" fill="#d1fae5" stroke="#065f46" />
+      </svg>
+    ),
+  },
+  {
+    id: 'lecture-mic',
+    size: 88,
+    svg: (
+      <svg viewBox="0 0 100 120" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="38" y="20" width="24" height="42" rx="12" fill="#fed7aa" stroke="#9a3412" />
+        <path d="M28 52C28 66 38 76 50 76C62 76 72 66 72 52M50 76V96M36 96H64" stroke="#475569" strokeWidth="2.5" />
+      </svg>
+    ),
+  },
+  {
+    id: 'tea-cup',
+    size: 90,
+    svg: (
+      <svg viewBox="0 0 110 100" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M26 42H74V62C74 74 64 82 50 82C36 82 26 74 26 62V42Z" fill="#a7f3d0" stroke="#065f46" />
+        <path d="M74 48H82C87 48 90 51 90 56C90 61 87 64 82 64H74M20 84H80" stroke="#065f46" />
+        <path d="M40 32C40 27 45 25 45 20M56 32C56 27 61 25 61 20" stroke="#10b981" />
+      </svg>
+    ),
+  },
 ];
 
 function shuffleCopy(items) {
@@ -646,12 +1030,13 @@ function generateOrganicPositions(count, isInner) {
 
 export default function StudyDoodleBackground({ variant = 'auth' }) {
   const isInner = variant === 'inner';
+  const isLanding = variant === 'landing';
 
   const placedDoodles = useMemo(() => {
-    const count = isInner ? DOODLE_ITEMS.length : 28;
+    const count = isInner || isLanding ? DOODLE_ITEMS.length : 45;
     const doodles = shuffleCopy(DOODLE_ITEMS).slice(0, count);
-    const positions = generateOrganicPositions(count, isInner);
-    const sizeScale = isInner ? 0.52 : 1;
+    const positions = generateOrganicPositions(count, isInner || isLanding);
+    const sizeScale = isLanding ? 0.42 : isInner ? 0.52 : 0.92;
 
     return doodles.map((doodle, idx) => {
       const pos = positions[idx];
@@ -669,11 +1054,17 @@ export default function StudyDoodleBackground({ variant = 'auth' }) {
         },
       };
     });
-  }, [isInner]);
+  }, [isInner, isLanding]);
+
+  const variantClass = isInner
+    ? 'auth-doodle-backdrop--inner'
+    : isLanding
+      ? 'auth-doodle-backdrop--landing'
+      : '';
 
   return (
     <div
-      className={`auth-doodle-backdrop ${isInner ? 'auth-doodle-backdrop--inner' : ''}`}
+      className={`auth-doodle-backdrop ${variantClass}`}
       aria-hidden="true"
     >
       {placedDoodles.map((item) => (
