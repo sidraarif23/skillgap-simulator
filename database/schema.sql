@@ -117,3 +117,13 @@ CREATE TABLE IF NOT EXISTS attempt_recommendations (
     CONSTRAINT fk_rec_question FOREIGN KEY (recommended_question_id) REFERENCES questions(id) ON DELETE SET NULL,
     CONSTRAINT chk_rec_priority CHECK (priority IN ('HIGH', 'MEDIUM', 'LOW'))
 );
+
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    token_hash VARCHAR(64) NOT NULL UNIQUE,
+    expires_at TIMESTAMP NOT NULL,
+    used_at TIMESTAMP NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_reset_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);

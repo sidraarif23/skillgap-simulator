@@ -53,6 +53,12 @@
             <version>2.7.2</version>
         </dependency>
 
+        <!-- Optional SMTP email delivery for password reset -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
         <!-- H2 Database for zero-setup local development (MySQL compatibility mode) -->
         <dependency>
             <groupId>com.h2database</groupId>

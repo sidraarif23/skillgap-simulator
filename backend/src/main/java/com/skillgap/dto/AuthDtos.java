@@ -29,6 +29,25 @@ public final class AuthDtos {
             String googleClientId
     ) {}
 
+    public record ForgotPasswordRequest(
+            @NotBlank @Email String email
+    ) {}
+
+    public record ForgotPasswordResponse(
+            String message,
+            String devResetCode
+    ) {}
+
+    public record ResetPasswordRequest(
+            @NotBlank @Email String email,
+            @NotBlank @Size(min = 6, max = 20) String code,
+            @NotBlank @Size(min = 6, max = 100) String newPassword
+    ) {}
+
+    public record MessageResponse(
+            String message
+    ) {}
+
     public record UserSummary(
             Long id,
             String fullName,

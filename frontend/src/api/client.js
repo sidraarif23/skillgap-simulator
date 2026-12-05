@@ -57,6 +57,10 @@ export const api = {
   getAuthConfig: () => apiFetch('/api/auth/config'),
   googleLogin: (credential) =>
     apiFetch('/api/auth/google', { method: 'POST', body: JSON.stringify({ credential }) }),
+  forgotPassword: (email) =>
+    apiFetch('/api/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) }),
+  resetPassword: (payload) =>
+    apiFetch('/api/auth/reset-password', { method: 'POST', body: JSON.stringify(payload) }),
   listRoles: () => apiFetch('/api/roles'),
   getRoleSkillMap: (roleId) => apiFetch(`/api/roles/${roleId}/skills`),
   getSqlSandboxSchema: () => apiFetch('/api/sandbox/schema'),
