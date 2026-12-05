@@ -91,6 +91,8 @@ a {
 }
 
 .main-container {
+  position: relative;
+  z-index: 1;
   max-width: 1180px;
   width: 100%;
   margin: 1.5rem auto;
@@ -99,11 +101,11 @@ a {
 }
 
 .card {
-  background: var(--bg-card);
+  background: rgba(255, 255, 255, 0.96);
   border: 1px solid var(--border-color);
   border-radius: 10px;
   padding: 1.25rem 1.5rem;
-  box-shadow: 0 1px 3px rgba(15, 61, 50, 0.05);
+  box-shadow: 0 2px 8px rgba(15, 61, 50, 0.06);
 }
 
 .card + .card {
@@ -402,8 +404,17 @@ table.data-table th {
   filter: drop-shadow(0 4px 10px rgba(15, 61, 50, 0.08));
 }
 
+.auth-doodle-backdrop--inner .auth-doodle {
+  opacity: 0.44;
+  filter: drop-shadow(0 2px 6px rgba(15, 61, 50, 0.06));
+}
+
 @media (max-width: 960px) {
   .auth-doodle {
     opacity: 0.42;
+  }
+
+  .auth-doodle-backdrop--inner .auth-doodle {
+    opacity: 0.3;
   }
 }

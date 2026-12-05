@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 
 /**
- * 20 distinct, stylish duotone SVG doodles (no repeats) representing college,
- * study, books, and placement prep. Placed across the entire page—including
- * above, below, and around the auth card—using a randomized full-page grid.
+ * 50 distinct, stylish duotone SVG doodles (no repeats) representing college,
+ * study, books, coding, and placement prep.
+ * - "auth" variant: 28 doodles across a 7x4 full-page grid.
+ * - "inner" variant: all 50 miniature doodles across a dense 10x5 full-page grid.
  */
 const DOODLE_ITEMS = [
   {
@@ -250,34 +251,339 @@ const DOODLE_ITEMS = [
       </svg>
     ),
   },
-];
-
-// 20 full-page non-overlapping grid cells (5 columns x 4 rows), including top & bottom bands
-const FULL_PAGE_SLOTS = [
-  // Top row (above the centered card)
-  { x: 5, y: 7 },
-  { x: 24, y: 6 },
-  { x: 46, y: 5 },
-  { x: 67, y: 6 },
-  { x: 86, y: 8 },
-  // Upper-mid row
-  { x: 4, y: 31 },
-  { x: 22, y: 29 },
-  { x: 47, y: 27 },
-  { x: 70, y: 30 },
-  { x: 88, y: 32 },
-  // Lower-mid row
-  { x: 5, y: 57 },
-  { x: 23, y: 58 },
-  { x: 48, y: 56 },
-  { x: 71, y: 59 },
-  { x: 87, y: 57 },
-  // Bottom row (below the centered card)
-  { x: 6, y: 82 },
-  { x: 25, y: 84 },
-  { x: 47, y: 85 },
-  { x: 68, y: 84 },
-  { x: 86, y: 82 },
+  {
+    id: 'microscope',
+    size: 98,
+    svg: (
+      <svg viewBox="0 0 120 120" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M34 96H86" stroke="#334155" strokeWidth="3" />
+        <path d="M62 84C78 84 86 68 80 52" stroke="#0f766e" strokeWidth="3" />
+        <rect x="44" y="24" width="16" height="40" rx="4" transform="rotate(24 52 44)" fill="#a5f3fc" stroke="#0369a1" />
+        <path d="M36 78H66" stroke="#d97706" strokeWidth="2.6" />
+      </svg>
+    ),
+  },
+  {
+    id: 'magnifying-glass',
+    size: 92,
+    svg: (
+      <svg viewBox="0 0 110 110" fill="none" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="48" cy="48" r="24" fill="#bae6fd" stroke="#0369a1" />
+        <path d="M38 40C42 35 50 34 56 37" stroke="#ffffff" strokeWidth="2.6" />
+        <path d="M66 66L90 90" stroke="#92400e" strokeWidth="5" />
+      </svg>
+    ),
+  },
+  {
+    id: 'protractor',
+    size: 102,
+    svg: (
+      <svg viewBox="0 0 120 90" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M18 70A42 42 0 0 1 102 70Z" fill="#fde68a" stroke="#b45309" />
+        <path d="M38 70A22 22 0 0 1 82 70Z" fill="#f4f7f6" stroke="#b45309" />
+        <path d="M60 28V36M34 40L40 46M86 40L80 46" stroke="#92400e" />
+      </svg>
+    ),
+  },
+  {
+    id: 'briefcase',
+    size: 100,
+    svg: (
+      <svg viewBox="0 0 120 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M44 32V24C44 20 48 18 52 18H68C72 18 76 20 76 24V32" stroke="#78350f" />
+        <rect x="20" y="32" width="80" height="58" rx="10" fill="#fed7aa" stroke="#9a3412" />
+        <path d="M20 56H100" stroke="#9a3412" />
+        <rect x="52" y="50" width="16" height="12" rx="3" fill="#fde047" stroke="#854d0e" />
+      </svg>
+    ),
+  },
+  {
+    id: 'code-terminal',
+    size: 104,
+    svg: (
+      <svg viewBox="0 0 120 100" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="18" y="20" width="84" height="62" rx="8" fill="#cbd5e1" stroke="#1e293b" />
+        <path d="M18 34H102" stroke="#1e293b" />
+        <path d="M34 48L46 56L34 64M54 64H74" stroke="#0f766e" strokeWidth="2.8" />
+        <circle cx="28" cy="27" r="2.2" fill="#fb7185" />
+        <circle cx="36" cy="27" r="2.2" fill="#fbbf24" />
+        <circle cx="44" cy="27" r="2.2" fill="#34d399" />
+      </svg>
+    ),
+  },
+  {
+    id: 'sticky-note',
+    size: 92,
+    svg: (
+      <svg viewBox="0 0 110 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M24 22H86V70L68 88H24V22Z" fill="#fef08a" stroke="#a16207" />
+        <path d="M68 88V70H86" fill="#fde047" stroke="#a16207" />
+        <path d="M36 42H74M36 56H64" stroke="#854d0e" />
+      </svg>
+    ),
+  },
+  {
+    id: 'fountain-pen',
+    size: 96,
+    svg: (
+      <svg viewBox="0 0 110 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M55 18L76 52L64 84H46L34 52L55 18Z" fill="#c7d2fe" stroke="#3730a3" />
+        <path d="M55 18V50" stroke="#3730a3" />
+        <circle cx="55" cy="54" r="4" fill="#fbbf24" stroke="#b45309" />
+        <rect x="42" y="84" width="26" height="10" rx="3" fill="#fde68a" stroke="#b45309" />
+      </svg>
+    ),
+  },
+  {
+    id: 'drafting-compass',
+    size: 94,
+    svg: (
+      <svg viewBox="0 0 110 120" fill="none" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="55" cy="28" r="8" fill="#fca5a5" stroke="#991b1b" />
+        <path d="M55 14V20M51 35L32 96M59 35L78 96" stroke="#334155" strokeWidth="2.6" />
+        <path d="M38 66H72" stroke="#0369a1" />
+      </svg>
+    ),
+  },
+  {
+    id: 'bar-chart',
+    size: 100,
+    svg: (
+      <svg viewBox="0 0 120 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M22 22V88H98" stroke="#334155" strokeWidth="2.6" />
+        <rect x="34" y="58" width="14" height="30" rx="3" fill="#93c5fd" stroke="#1d4ed8" />
+        <rect x="56" y="42" width="14" height="46" rx="3" fill="#6ee7b7" stroke="#065f46" />
+        <rect x="78" y="28" width="14" height="60" rx="3" fill="#fde68a" stroke="#b45309" />
+      </svg>
+    ),
+  },
+  {
+    id: 'puzzle-piece',
+    size: 92,
+    svg: (
+      <svg viewBox="0 0 110 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M26 36H44C44 28 56 28 56 36H74V54C82 54 82 66 74 66V84H26V66C34 66 34 54 26 54V36Z" fill="#ddd6fe" stroke="#5b21b6" />
+      </svg>
+    ),
+  },
+  {
+    id: 'a-plus-star',
+    size: 94,
+    svg: (
+      <svg viewBox="0 0 110 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M55 16L66 39L92 43L73 61L78 87L55 75L32 87L37 61L18 43L44 39L55 16Z" fill="#fde047" stroke="#b45309" />
+        <path d="M48 62L55 44L62 62M50 57H60" stroke="#991b1b" strokeWidth="2.3" />
+      </svg>
+    ),
+  },
+  {
+    id: 'project-folder',
+    size: 100,
+    svg: (
+      <svg viewBox="0 0 120 100" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M18 30C18 25 22 22 27 22H46L54 32H96C101 32 104 35 104 40V78C104 83 101 86 96 86H26C21 86 18 83 18 78V30Z" fill="#bae6fd" stroke="#0369a1" />
+        <path d="M24 44H98" stroke="#0369a1" />
+      </svg>
+    ),
+  },
+  {
+    id: 'database-sql',
+    size: 92,
+    svg: (
+      <svg viewBox="0 0 110 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <ellipse cx="55" cy="30" rx="28" ry="11" fill="#99f6e4" stroke="#0f766e" />
+        <path d="M27 30V78C27 84 40 89 55 89C70 89 83 84 83 78V30" fill="#ccfbf1" stroke="#0f766e" />
+        <path d="M27 46C27 52 40 57 55 57C70 57 83 52 83 46M27 62C27 68 40 73 55 73C70 73 83 68 83 62" stroke="#0f766e" />
+      </svg>
+    ),
+  },
+  {
+    id: 'palette',
+    size: 98,
+    svg: (
+      <svg viewBox="0 0 120 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M60 20C34 20 18 38 18 58C18 76 32 88 50 88C57 88 61 83 61 78C61 73 65 69 70 69H80C94 69 102 60 102 48C102 32 84 20 60 20Z" fill="#fef3c7" stroke="#92400e" />
+        <circle cx="40" cy="48" r="5" fill="#fb7185" />
+        <circle cx="56" cy="36" r="5" fill="#38bdf8" />
+        <circle cx="76" cy="40" r="5" fill="#34d399" />
+        <circle cx="84" cy="54" r="5" fill="#a78bfa" />
+      </svg>
+    ),
+  },
+  {
+    id: 'checklist',
+    size: 94,
+    svg: (
+      <svg viewBox="0 0 110 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="22" y="20" width="66" height="72" rx="9" fill="#d1fae5" stroke="#065f46" />
+        <path d="M35 40L41 46L51 34M58 42H76M35 60L41 66L51 54M58 62H76M35 78H74" stroke="#047857" strokeWidth="2.4" />
+      </svg>
+    ),
+  },
+  {
+    id: 'career-rocket',
+    size: 96,
+    svg: (
+      <svg viewBox="0 0 110 120" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M55 18C69 30 75 50 71 74H39C35 50 41 30 55 18Z" fill="#fecdd3" stroke="#be123c" />
+        <circle cx="55" cy="48" r="8" fill="#bae6fd" stroke="#0369a1" />
+        <path d="M39 62L25 76L38 78M71 62L85 76L72 78" fill="#fda4af" stroke="#be123c" />
+        <path d="M47 74L55 96L63 74" fill="#fde047" stroke="#d97706" />
+      </svg>
+    ),
+  },
+  {
+    id: 'highlighter',
+    size: 92,
+    svg: (
+      <svg viewBox="0 0 110 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M30 74L68 24L86 38L48 88L30 74Z" fill="#fef08a" stroke="#a16207" />
+        <path d="M22 88L30 74L48 88L32 94L22 88Z" fill="#fda4af" stroke="#be123c" />
+        <path d="M58 37L76 51" stroke="#ca8a04" />
+      </svg>
+    ),
+  },
+  {
+    id: 'paperclip',
+    size: 86,
+    svg: (
+      <svg viewBox="0 0 100 110" fill="none" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M68 38V74C68 85 59 94 48 94C37 94 28 85 28 74V32C28 23 35 16 44 16C53 16 60 23 60 32V70C60 76 55 80 50 80C45 80 40 76 40 70V38" stroke="#0284c7" />
+      </svg>
+    ),
+  },
+  {
+    id: 'smartwatch',
+    size: 90,
+    svg: (
+      <svg viewBox="0 0 100 120" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="36" y="16" width="28" height="18" rx="4" fill="#99f6e4" stroke="#0f766e" />
+        <rect x="36" y="86" width="28" height="18" rx="4" fill="#99f6e4" stroke="#0f766e" />
+        <rect x="28" y="34" width="44" height="52" rx="12" fill="#e2e8f0" stroke="#334155" />
+        <path d="M50 48V60L58 66" stroke="#0f766e" strokeWidth="2.4" />
+      </svg>
+    ),
+  },
+  {
+    id: 'abacus',
+    size: 98,
+    svg: (
+      <svg viewBox="0 0 120 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="20" y="24" width="80" height="62" rx="6" fill="#fef3c7" stroke="#92400e" />
+        <path d="M20 44H100M20 66H100" stroke="#78350f" />
+        <circle cx="38" cy="44" r="5" fill="#fb7185" stroke="#be123c" />
+        <circle cx="52" cy="44" r="5" fill="#fb7185" stroke="#be123c" />
+        <circle cx="80" cy="44" r="5" fill="#38bdf8" stroke="#0369a1" />
+        <circle cx="44" cy="66" r="5" fill="#34d399" stroke="#065f46" />
+        <circle cx="72" cy="66" r="5" fill="#fbbf24" stroke="#b45309" />
+      </svg>
+    ),
+  },
+  {
+    id: 'easel-board',
+    size: 100,
+    svg: (
+      <svg viewBox="0 0 120 120" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M60 16V24M44 78L32 102M76 78L88 102M60 78V98" stroke="#78350f" strokeWidth="2.5" />
+        <rect x="24" y="24" width="72" height="54" rx="6" fill="#ecfdf5" stroke="#065f46" />
+        <path d="M36 62L50 48L62 56L82 36" stroke="#10b981" strokeWidth="2.6" />
+      </svg>
+    ),
+  },
+  {
+    id: 'flash-drive',
+    size: 88,
+    svg: (
+      <svg viewBox="0 0 100 120" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="36" y="20" width="28" height="22" rx="3" fill="#e2e8f0" stroke="#475569" />
+        <rect x="30" y="42" width="40" height="54" rx="8" fill="#bae6fd" stroke="#0369a1" />
+        <path d="M44 28V34M56 28V34M42 64H58" stroke="#0369a1" />
+      </svg>
+    ),
+  },
+  {
+    id: 'bookmark-ribbon',
+    size: 84,
+    svg: (
+      <svg viewBox="0 0 90 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M26 20H64V92L45 76L26 92V20Z" fill="#fda4af" stroke="#be123c" />
+        <path d="M45 34L48 42L56 42L50 47L52 55L45 50L38 55L40 47L34 42L42 42L45 34Z" fill="#fde047" stroke="#b45309" />
+      </svg>
+    ),
+  },
+  {
+    id: 'keyboard',
+    size: 108,
+    svg: (
+      <svg viewBox="0 0 130 90" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="14" y="22" width="102" height="50" rx="8" fill="#e0e7ff" stroke="#3730a3" />
+        <path d="M26 36H34M42 36H50M58 36H66M74 36H82M90 36H104M26 48H38M46 48H54M62 48H70M78 48H86M94 48H104M38 60H92" stroke="#4338ca" strokeWidth="2.6" />
+      </svg>
+    ),
+  },
+  {
+    id: 'gold-medal',
+    size: 90,
+    svg: (
+      <svg viewBox="0 0 110 120" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M36 18L48 48H62L74 18" fill="#93c5fd" stroke="#1d4ed8" />
+        <circle cx="55" cy="70" r="24" fill="#fde047" stroke="#b45309" />
+        <circle cx="55" cy="70" r="15" fill="#fef08a" stroke="#ca8a04" />
+      </svg>
+    ),
+  },
+  {
+    id: 'telescope',
+    size: 102,
+    svg: (
+      <svg viewBox="0 0 120 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M26 54L86 28L94 46L34 70L26 54Z" fill="#c7d2fe" stroke="#3730a3" />
+        <path d="M58 58L44 94M64 58L78 94M61 58V92" stroke="#475569" strokeWidth="2.5" />
+      </svg>
+    ),
+  },
+  {
+    id: 'index-cards',
+    size: 98,
+    svg: (
+      <svg viewBox="0 0 120 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="28" y="24" width="68" height="48" rx="6" fill="#fed7aa" stroke="#9a3412" />
+        <rect x="20" y="36" width="68" height="48" rx="6" fill="#d1fae5" stroke="#065f46" />
+        <path d="M32 52H74M32 64H62" stroke="#065f46" />
+      </svg>
+    ),
+  },
+  {
+    id: 'cloud-sync',
+    size: 100,
+    svg: (
+      <svg viewBox="0 0 120 100" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M36 74H86C95 74 102 67 102 58C102 50 96 43 88 42C85 29 73 20 59 20C44 20 32 31 31 45C23 47 18 53 18 60C18 68 26 74 36 74Z" fill="#bae6fd" stroke="#0369a1" />
+        <path d="M48 56L58 64L74 46" stroke="#0f766e" strokeWidth="2.6" />
+      </svg>
+    ),
+  },
+  {
+    id: 'study-bell',
+    size: 90,
+    svg: (
+      <svg viewBox="0 0 110 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M55 22C40 22 30 34 30 49V66L22 76H88L80 66V49C80 34 70 22 55 22Z" fill="#fde68a" stroke="#b45309" />
+        <path d="M47 76C47 82 50.5 86 55 86C59.5 86 63 82 63 76" fill="#fbbf24" stroke="#b45309" />
+      </svg>
+    ),
+  },
+  {
+    id: 'debug-beetle',
+    size: 92,
+    svg: (
+      <svg viewBox="0 0 110 110" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <ellipse cx="55" cy="58" rx="20" ry="26" fill="#fecdd3" stroke="#be123c" />
+        <path d="M41 38C41 30 69 30 69 38" fill="#fda4af" stroke="#be123c" />
+        <path d="M55 40V84M35 50H23M35 62H21M37 74H25M75 50H87M75 62H89M73 74H85" stroke="#9f1239" />
+      </svg>
+    ),
+  },
 ];
 
 function shuffleCopy(items) {
@@ -289,32 +595,87 @@ function shuffleCopy(items) {
   return arr;
 }
 
-export default function StudyDoodleBackground() {
-  const placedDoodles = useMemo(() => {
-    const shuffledDoodles = shuffleCopy(DOODLE_ITEMS);
-    const shuffledSlots = shuffleCopy(FULL_PAGE_SLOTS);
+/**
+ * Generates organically scattered (non-grid, non-aligned) positions across the full
+ * viewport using Mitchell's best-candidate sampling so doodles neither form lines
+ * nor pile on top of each other.
+ */
+function generateOrganicPositions(count, isInner) {
+  const minX = 1.5;
+  const maxX = isInner ? 94 : 90;
+  const minY = 5.5;
+  const maxY = isInner ? 91 : 88;
+  const candidateTrials = 40;
+  const placed = [];
 
-    return shuffledDoodles.map((doodle, idx) => {
-      const slot = shuffledSlots[idx];
-      const jitterX = (Math.random() - 0.5) * 6;
-      const jitterY = (Math.random() - 0.5) * 5;
-      const rotate = Math.round((Math.random() - 0.5) * 32);
-      const scale = (0.88 + Math.random() * 0.24).toFixed(2);
+  for (let i = 0; i < count; i++) {
+    let bestCandidate = null;
+    let bestMinDistSq = -1;
+
+    for (let t = 0; t < candidateTrials; t++) {
+      const cx = minX + Math.random() * (maxX - minX);
+      const cy = minY + Math.random() * (maxY - minY);
+
+      if (placed.length === 0) {
+        bestCandidate = { x: cx, y: cy };
+        break;
+      }
+
+      let nearestDistSq = Infinity;
+      for (const p of placed) {
+        // Weight x by ~1.6 to reflect typical desktop widescreen aspect ratio
+        const dx = (cx - p.x) * 1.6;
+        const dy = cy - p.y;
+        const dSq = dx * dx + dy * dy;
+        if (dSq < nearestDistSq) {
+          nearestDistSq = dSq;
+        }
+      }
+
+      if (nearestDistSq > bestMinDistSq) {
+        bestMinDistSq = nearestDistSq;
+        bestCandidate = { x: cx, y: cy };
+      }
+    }
+
+    placed.push(bestCandidate);
+  }
+
+  return placed;
+}
+
+export default function StudyDoodleBackground({ variant = 'auth' }) {
+  const isInner = variant === 'inner';
+
+  const placedDoodles = useMemo(() => {
+    const count = isInner ? DOODLE_ITEMS.length : 28;
+    const doodles = shuffleCopy(DOODLE_ITEMS).slice(0, count);
+    const positions = generateOrganicPositions(count, isInner);
+    const sizeScale = isInner ? 0.52 : 1;
+
+    return doodles.map((doodle, idx) => {
+      const pos = positions[idx];
+      const rotate = Math.round((Math.random() - 0.5) * 44);
+      const scale = (0.85 + Math.random() * 0.28).toFixed(2);
+      const width = Math.round(doodle.size * sizeScale);
 
       return {
         ...doodle,
         style: {
-          left: `${Math.max(2, Math.min(90, slot.x + jitterX)).toFixed(1)}%`,
-          top: `${Math.max(4, Math.min(88, slot.y + jitterY)).toFixed(1)}%`,
-          width: `${doodle.size}px`,
+          left: `${pos.x.toFixed(1)}%`,
+          top: `${pos.y.toFixed(1)}%`,
+          width: `${width}px`,
           transform: `rotate(${rotate}deg) scale(${scale})`,
         },
       };
     });
-  }, []);
+  }, [isInner]);
 
   return (
-    <div className="auth-doodle-backdrop" aria-hidden="true">
+    <div
+      className={`auth-doodle-backdrop ${isInner ? 'auth-doodle-backdrop--inner' : ''}`}
+      aria-hidden="true"
+    >
       {placedDoodles.map((item) => (
         <div key={item.id} className="auth-doodle" style={item.style}>
           {item.svg}

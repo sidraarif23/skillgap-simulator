@@ -1,5 +1,6 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
+import StudyDoodleBackground from './components/StudyDoodleBackground';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import AssessmentPage from './pages/AssessmentPage';
 import DashboardRolesPage from './pages/DashboardRolesPage';
@@ -15,50 +16,60 @@ function ProtectedRoute({ children }) {
   return children;
 }
 
+function AppShell() {
+  const { pathname } = useLocation();
+  const doodleVariant = pathname === '/login' ? 'auth' : 'inner';
+
+  return (
+    <div className="app-shell">
+      <StudyDoodleBackground variant={doodleVariant} />
+      <Navbar />
+      <main className="main-container">
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute>
+                <DashboardRolesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/attempts/:attemptId"
+            element={
+              <ProtectedRoute>
+                <AssessmentPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/attempts/:attemptId/report"
+            element={
+              <ProtectedRoute>
+                <ReportPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/progress"
+            element={
+              <ProtectedRoute>
+                <ProgressPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <AuthProvider>
-      <div className="app-shell">
-        <Navbar />
-        <main className="main-container">
-          <Routes>
-            <Route path="/login" element={<LoginPage />} />
-            <Route
-              path="/"
-              element={
-                <ProtectedRoute>
-                  <DashboardRolesPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/attempts/:attemptId"
-              element={
-                <ProtectedRoute>
-                  <AssessmentPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/attempts/:attemptId/report"
-              element={
-                <ProtectedRoute>
-                  <ReportPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/progress"
-              element={
-                <ProtectedRoute>
-                  <ProgressPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </main>
-      </div>
+      <AppShell />
     </AuthProvider>
   );
 }
