@@ -325,9 +325,6 @@ export default function LoginPage() {
             </div>
 
             <div style={{ textAlign: 'center' }}>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '0.6rem' }}>
-                Quick Academic Demo Account: <code>student@skillgap.edu</code> / <code>student123</code>
-              </p>
               <button
                 type="button"
                 className="btn btn-secondary"
