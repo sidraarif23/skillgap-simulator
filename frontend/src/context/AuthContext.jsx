@@ -37,6 +37,15 @@ export function AuthProvider({ children }) {
     return res.user;
   }, []);
 
+  const updateUserSummary = useCallback((nextUser) => {
+    if (!nextUser) return;
+    const currentToken = getStoredToken();
+    if (currentToken) {
+      saveAuthSession(currentToken, nextUser);
+    }
+    setUser(nextUser);
+  }, []);
+
   const logout = () => {
     clearAuthSession();
     setToken(null);
@@ -44,7 +53,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ token, user, isAuthenticated: Boolean(token), login, register, loginWithGoogle, logout }}>
+    <AuthContext.Provider value={{ token, user, isAuthenticated: Boolean(token), login, register, loginWithGoogle, updateUserSummary, logout }}>
       {children}
     </AuthContext.Provider>
   );

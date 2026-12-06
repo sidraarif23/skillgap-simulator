@@ -1,13 +1,14 @@
 package com.skillgap.model;
 
 import com.skillgap.model.enums.Difficulty;
+import com.skillgap.model.enums.QuestionSourceType;
 import com.skillgap.model.enums.QuestionType;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.Instant;
 
 /**
- * Assessment or targeted practice task linked to a specific Skill.
+ * Assessment or targeted practice task linked to a specific Skill (and optionally scoped to a JobRole).
  */
 @Entity
 @Table(name = "questions")
@@ -21,11 +22,24 @@ public class Question {
     @JoinColumn(name = "skill_id", nullable = false)
     private Skill skill;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "role_id")
+    private JobRole role;
+
     @Column(nullable = false, length = 180)
     private String title;
 
+    @Column(name = "normalized_title", length = 180)
+    private String normalizedTitle;
+
     @Column(nullable = false, columnDefinition = "TEXT")
     private String prompt;
+
+    @Column(columnDefinition = "TEXT")
+    private String instructions;
+
+    @Column(columnDefinition = "TEXT")
+    private String hints;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "question_type", nullable = false, length = 30)
@@ -34,6 +48,10 @@ public class Question {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private Difficulty difficulty = Difficulty.EASY;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "source_type", nullable = false, length = 20)
+    private QuestionSourceType sourceType = QuestionSourceType.SEEDED;
 
     @Column(name = "starter_code", columnDefinition = "TEXT")
     private String starterCode;
@@ -59,17 +77,32 @@ public class Question {
     public Skill getSkill() { return skill; }
     public void setSkill(Skill skill) { this.skill = skill; }
 
+    public JobRole getRole() { return role; }
+    public void setRole(JobRole role) { this.role = role; }
+
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
 
+    public String getNormalizedTitle() { return normalizedTitle; }
+    public void setNormalizedTitle(String normalizedTitle) { this.normalizedTitle = normalizedTitle; }
+
     public String getPrompt() { return prompt; }
     public void setPrompt(String prompt) { this.prompt = prompt; }
+
+    public String getInstructions() { return instructions; }
+    public void setInstructions(String instructions) { this.instructions = instructions; }
+
+    public String getHints() { return hints; }
+    public void setHints(String hints) { this.hints = hints; }
 
     public QuestionType getQuestionType() { return questionType; }
     public void setQuestionType(QuestionType questionType) { this.questionType = questionType; }
 
     public Difficulty getDifficulty() { return difficulty; }
     public void setDifficulty(Difficulty difficulty) { this.difficulty = difficulty; }
+
+    public QuestionSourceType getSourceType() { return sourceType; }
+    public void setSourceType(QuestionSourceType sourceType) { this.sourceType = sourceType; }
 
     public String getStarterCode() { return starterCode; }
     public void setStarterCode(String starterCode) { this.starterCode = starterCode; }

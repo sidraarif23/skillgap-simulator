@@ -23,6 +23,7 @@ import java.util.*;
 public class ReportAndProgressService {
 
     private final AssessmentAttemptRepository attemptRepository;
+    private final AttemptQuestionRepository attemptQuestionRepository;
     private final RoleSkillRepository roleSkillRepository;
     private final QuestionRepository questionRepository;
     private final QuestionSubmissionRepository submissionRepository;
@@ -32,6 +33,7 @@ public class ReportAndProgressService {
     private final EvaluationEngine evaluationEngine;
 
     public ReportAndProgressService(AssessmentAttemptRepository attemptRepository,
+                                    AttemptQuestionRepository attemptQuestionRepository,
                                     RoleSkillRepository roleSkillRepository,
                                     QuestionRepository questionRepository,
                                     QuestionSubmissionRepository submissionRepository,
@@ -40,6 +42,7 @@ public class ReportAndProgressService {
                                     QuestionMapper questionMapper,
                                     EvaluationEngine evaluationEngine) {
         this.attemptRepository = attemptRepository;
+        this.attemptQuestionRepository = attemptQuestionRepository;
         this.roleSkillRepository = roleSkillRepository;
         this.questionRepository = questionRepository;
         this.submissionRepository = submissionRepository;
@@ -82,7 +85,10 @@ public class ReportAndProgressService {
                 ))
                 .toList();
 
-        List<Question> roleQuestions = questionRepository.findBySkillIdInAndPracticeOnlyFalseOrderByIdAsc(skillIds);
+        List<AttemptQuestion> snapshots = attemptQuestionRepository.findByAttemptIdOrderByDisplayOrderAsc(attemptId);
+        List<Question> roleQuestions = !snapshots.isEmpty()
+                ? snapshots.stream().map(AttemptQuestion::getQuestion).toList()
+                : questionRepository.findBySkillIdInAndPracticeOnlyFalseOrderByIdAsc(skillIds);
         Map<Long, QuestionSubmission> subByQuestionId = new HashMap<>();
         for (QuestionSubmission sub : submissionRepository.findByAttemptIdOrderByIdAsc(attemptId)) {
             subByQuestionId.put(sub.getQuestion().getId(), sub);
@@ -180,17 +186,27 @@ public class ReportAndProgressService {
                 ? attemptRepository.findByUserIdAndRoleIdAndStatusOrderByAttemptNumberAsc(userId, roleId, AttemptStatus.COMPLETED)
                 : attemptRepository.findByUserIdAndStatusOrderByAttemptNumberAsc(userId, AttemptStatus.COMPLETED);
 
+        if (roleId == null && completed.size() > 1) {
+            completed = completed.stream()
+                    .sorted(Comparator.comparing(AssessmentAttempt::getCompletedAt,
+                            Comparator.nullsLast(Comparator.naturalOrder())))
+                    .toList();
+        }
+
         List<ReportDtos.AttemptHistoryItem> history = new ArrayList<>();
-        AssessmentAttempt previousAttempt = null;
-        Map<Long, SkillResult> previousSkillMap = Map.of();
+        Map<Long, AssessmentAttempt> previousAttemptByRole = new HashMap<>();
+        Map<Long, Map<Long, SkillResult>> previousSkillsByRole = new HashMap<>();
 
         for (AssessmentAttempt current : completed) {
+            Long currentRoleId = current.getRole().getId();
+            AssessmentAttempt previousAttempt = previousAttemptByRole.get(currentRoleId);
+            Map<Long, SkillResult> prevMapSnapshot = previousSkillsByRole.getOrDefault(currentRoleId, Map.of());
+
             List<SkillResult> currentSkills = skillResultRepository.findByAttemptIdOrderByIdAsc(current.getId());
             BigDecimal scoreDelta = (previousAttempt != null)
                     ? current.getOverallScore().subtract(previousAttempt.getOverallScore())
                     : BigDecimal.ZERO;
 
-            Map<Long, SkillResult> prevMapSnapshot = previousSkillMap;
             List<ReportDtos.SkillDeltaDto> skillDeltas = currentSkills.stream().map(sr -> {
                 SkillResult prevSr = prevMapSnapshot.get(sr.getSkill().getId());
                 BigDecimal pctDelta = (prevSr != null)
@@ -218,12 +234,12 @@ public class ReportAndProgressService {
                     skillDeltas
             ));
 
-            previousAttempt = current;
+            previousAttemptByRole.put(currentRoleId, current);
             Map<Long, SkillResult> nextPrevMap = new HashMap<>();
             for (SkillResult sr : currentSkills) {
                 nextPrevMap.put(sr.getSkill().getId(), sr);
             }
-            previousSkillMap = nextPrevMap;
+            previousSkillsByRole.put(currentRoleId, nextPrevMap);
         }
 
         return history;

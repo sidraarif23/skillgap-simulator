@@ -1,5 +1,9 @@
 server:
   port: 8080
+  compression:
+    enabled: true
+    min-response-size: 1024
+    mime-types: application/json,text/html,text/xml,text/plain,text/css,application/javascript
 
 spring:
   application:
@@ -38,3 +42,23 @@ app:
     reset-mail-from: ${MAIL_FROM:${MAIL_USERNAME:noreply@skillgap.edu}}
   cors:
     allowed-origins: http://localhost:5173,http://127.0.0.1:5173
+  ai:
+    enabled: ${AI_ENABLED:true}
+    provider: ${AI_PROVIDER:gemini}
+    api-key: ${AI_API_KEY:}
+    model: ${AI_MODEL:gemini-3.5-flash-lite}
+    base-url: ${AI_BASE_URL:}
+    timeout-seconds: ${AI_TIMEOUT_SECONDS:45}
+    max-retries: ${AI_MAX_RETRIES:2}
+    assessment:
+      tasks-per-skill: ${AI_ASSESSMENT_TASKS_PER_SKILL:3}
+      min-tasks-per-skill: ${AI_ASSESSMENT_MIN_TASKS_PER_SKILL:2}
+      max-tasks-per-skill: ${AI_ASSESSMENT_MAX_TASKS_PER_SKILL:3}
+      default-difficulty: ${AI_ASSESSMENT_DEFAULT_DIFFICULTY:INTERMEDIATE}
+  roadmap:
+    verify-urls: ${ROADMAP_VERIFY_URLS:true}
+    url-verify-timeout-ms: ${ROADMAP_URL_VERIFY_TIMEOUT_MS:2500}
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    auth-per-minute: ${RATE_LIMIT_AUTH_PER_MINUTE:30}
+    ai-per-minute: ${RATE_LIMIT_AI_PER_MINUTE:25}

@@ -1,5 +1,6 @@
 package com.skillgap.service;
 
+import com.skillgap.ai.AssessmentGenerationService;
 import com.skillgap.dto.AssessmentDtos;
 import com.skillgap.dto.ReportDtos;
 import com.skillgap.evaluation.EvaluationEngine;
@@ -27,6 +28,7 @@ import java.util.*;
 public class AssessmentService {
 
     private final AssessmentAttemptRepository attemptRepository;
+    private final AttemptQuestionRepository attemptQuestionRepository;
     private final UserRepository userRepository;
     private final JobRoleRepository jobRoleRepository;
     private final RoleSkillRepository roleSkillRepository;
@@ -37,8 +39,13 @@ public class AssessmentService {
     private final EvaluationEngine evaluationEngine;
     private final QuestionMapper questionMapper;
     private final ReportAndProgressService reportAndProgressService;
+    private final RoleService roleService;
+    private final UserRoleGoalRepository userRoleGoalRepository;
+    private final AssessmentGenerationService assessmentGenerationService;
+    private final AdaptiveLearningService adaptiveLearningService;
 
     public AssessmentService(AssessmentAttemptRepository attemptRepository,
+                             AttemptQuestionRepository attemptQuestionRepository,
                              UserRepository userRepository,
                              JobRoleRepository jobRoleRepository,
                              RoleSkillRepository roleSkillRepository,
@@ -48,8 +55,13 @@ public class AssessmentService {
                              AttemptRecommendationRepository recommendationRepository,
                              EvaluationEngine evaluationEngine,
                              QuestionMapper questionMapper,
-                             ReportAndProgressService reportAndProgressService) {
+                             ReportAndProgressService reportAndProgressService,
+                             RoleService roleService,
+                             UserRoleGoalRepository userRoleGoalRepository,
+                             AssessmentGenerationService assessmentGenerationService,
+                             AdaptiveLearningService adaptiveLearningService) {
         this.attemptRepository = attemptRepository;
+        this.attemptQuestionRepository = attemptQuestionRepository;
         this.userRepository = userRepository;
         this.jobRoleRepository = jobRoleRepository;
         this.roleSkillRepository = roleSkillRepository;
@@ -60,6 +72,10 @@ public class AssessmentService {
         this.evaluationEngine = evaluationEngine;
         this.questionMapper = questionMapper;
         this.reportAndProgressService = reportAndProgressService;
+        this.roleService = roleService;
+        this.userRoleGoalRepository = userRoleGoalRepository;
+        this.assessmentGenerationService = assessmentGenerationService;
+        this.adaptiveLearningService = adaptiveLearningService;
     }
 
     @Transactional
@@ -72,6 +88,20 @@ public class AssessmentService {
         if (!role.isActive()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Selected role is not active yet.");
         }
+        roleService.assertRoleAccessible(role, userId);
+
+        AssessmentDtos.AssessmentStatusResponse status = assessmentGenerationService.getAssessmentStatus(roleId, userId);
+        if (!status.ready()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, status.statusMessage());
+        }
+
+        List<Question> selectedQuestions = assessmentGenerationService.resolveAssessmentQuestions(roleId);
+        if (selectedQuestions.isEmpty()) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    "No assessment tasks are available for '" + role.getTitle() + "' yet."
+            );
+        }
 
         int priorAttempts = attemptRepository.countByUserIdAndRoleId(userId, roleId);
 
@@ -83,6 +113,23 @@ public class AssessmentService {
         attempt.setStartedAt(Instant.now());
 
         AssessmentAttempt saved = attemptRepository.save(attempt);
+
+        List<AttemptQuestion> snapshots = new ArrayList<>();
+        int order = 1;
+        for (Question q : selectedQuestions) {
+            AttemptQuestion aq = new AttemptQuestion();
+            aq.setAttempt(saved);
+            aq.setQuestion(q);
+            aq.setDisplayOrder(order++);
+            snapshots.add(aq);
+        }
+        attemptQuestionRepository.saveAll(snapshots);
+
+        userRoleGoalRepository.findByUserIdAndRoleId(userId, roleId).ifPresent(goal -> {
+            goal.setLastAssessedAt(Instant.now());
+            userRoleGoalRepository.save(goal);
+        });
+
         return buildAttemptDetail(saved);
     }
 
@@ -104,6 +151,11 @@ public class AssessmentService {
 
         Question question = questionRepository.findById(request.questionId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Question not found."));
+
+        List<AttemptQuestion> snapshots = attemptQuestionRepository.findByAttemptIdOrderByDisplayOrderAsc(attemptId);
+        if (!snapshots.isEmpty() && !attemptQuestionRepository.existsByAttemptIdAndQuestionId(attemptId, question.getId())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Question does not belong to this assessment attempt.");
+        }
 
         EvaluationResult eval = evaluationEngine.evaluate(question, request.submittedAnswer());
 
@@ -142,8 +194,7 @@ public class AssessmentService {
         }
 
         List<RoleSkill> roleSkills = roleSkillRepository.findByRoleIdOrderByIdAsc(attempt.getRole().getId());
-        List<Long> skillIds = roleSkills.stream().map(rs -> rs.getSkill().getId()).toList();
-        List<Question> roleQuestions = questionRepository.findBySkillIdInAndPracticeOnlyFalseOrderByIdAsc(skillIds);
+        List<Question> roleQuestions = resolveQuestionsForAttempt(attempt);
         List<QuestionSubmission> submissions = submissionRepository.findByAttemptIdOrderByIdAsc(attemptId);
 
         Map<Long, QuestionSubmission> submissionByQuestionId = new HashMap<>();
@@ -186,7 +237,7 @@ public class AssessmentService {
                 status = ProficiencyStatus.UNTESTED;
                 untestedCount++;
             } else if (percentage.compareTo(rs.getDemonstratedThreshold()) >= 0
-                    && attempted >= rs.getMinQuestions()) {
+                    && attempted >= Math.min(rs.getMinQuestions(), skillQuestions.size())) {
                 status = ProficiencyStatus.DEMONSTRATED;
             } else {
                 status = ProficiencyStatus.NEEDS_IMPROVEMENT;
@@ -219,6 +270,8 @@ public class AssessmentService {
         attempt.setStatus(AttemptStatus.COMPLETED);
         attempt.setCompletedAt(Instant.now());
         attemptRepository.save(attempt);
+
+        adaptiveLearningService.onAssessmentCompleted(userId, attemptId);
 
         return reportAndProgressService.getAttemptReport(userId, attemptId);
     }
@@ -280,10 +333,16 @@ public class AssessmentService {
         return "Early Foundation — Practice Required";
     }
 
+    private List<Question> resolveQuestionsForAttempt(AssessmentAttempt attempt) {
+        List<AttemptQuestion> snapshots = attemptQuestionRepository.findByAttemptIdOrderByDisplayOrderAsc(attempt.getId());
+        if (!snapshots.isEmpty()) {
+            return snapshots.stream().map(AttemptQuestion::getQuestion).toList();
+        }
+        return assessmentGenerationService.resolveAssessmentQuestions(attempt.getRole().getId());
+    }
+
     private AssessmentDtos.AttemptDetailResponse buildAttemptDetail(AssessmentAttempt attempt) {
-        List<RoleSkill> roleSkills = roleSkillRepository.findByRoleIdOrderByIdAsc(attempt.getRole().getId());
-        List<Long> skillIds = roleSkills.stream().map(rs -> rs.getSkill().getId()).toList();
-        List<Question> questions = questionRepository.findBySkillIdInAndPracticeOnlyFalseOrderByIdAsc(skillIds);
+        List<Question> questions = resolveQuestionsForAttempt(attempt);
         List<QuestionSubmission> submissions = submissionRepository.findByAttemptIdOrderByIdAsc(attempt.getId());
 
         List<AssessmentDtos.QuestionView> questionViews = questions.stream()

@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
-import { ProficiencyBadge, QuestionTypeBadge } from '../components/StatusBadge';
+import { DifficultyBadge, ProficiencyBadge, QuestionTypeBadge } from '../components/StatusBadge';
 
 export default function ReportPage() {
   const { attemptId } = useParams();
   const navigate = useNavigate();
 
   const [report, setReport] = useState(null);
+  const [schemaInfo, setSchemaInfo] = useState(null);
   const [openRecId, setOpenRecId] = useState(null);
   const [practiceAnswers, setPracticeAnswers] = useState({});
   const [practiceFeedback, setPracticeFeedback] = useState({});
@@ -16,10 +17,14 @@ export default function ReportPage() {
 
   useEffect(() => {
     let active = true;
-    api.getAttemptReport(attemptId)
-      .then((data) => {
+    Promise.all([
+      api.getAttemptReport(attemptId),
+      api.getSqlSandboxSchema().catch(() => null),
+    ])
+      .then(([data, schema]) => {
         if (!active) return;
         setReport(data);
+        setSchemaInfo(schema);
         const defaults = {};
         data.recommendations.forEach((rec) => {
           if (rec.practiceQuestion && rec.practiceQuestion.questionType !== 'CONCEPT_CHECK') {
@@ -83,7 +88,10 @@ export default function ReportPage() {
           </div>
 
           <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
-            <Link to="/progress" className="btn btn-secondary">
+            <Link to={`/attempts/${report.attemptId}/roadmap`} className="btn btn-secondary">
+              View Personalized Roadmap
+            </Link>
+            <Link to="/progress" className="btn btn-outline">
               View Progress History
             </Link>
             <button type="button" className="btn btn-outline" onClick={handleRetake}>
@@ -193,8 +201,23 @@ export default function ReportPage() {
 
               {isOpen && q && (
                 <div style={{ marginTop: '0.9rem', paddingTop: '0.9rem', borderTop: '1px solid var(--border-color)' }}>
+                  <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginBottom: '0.45rem' }}>
+                    <QuestionTypeBadge type={q.questionType} />
+                    <DifficultyBadge difficulty={q.difficulty} label={q.difficultyLabel} />
+                  </div>
                   <h4 style={{ margin: '0 0 0.35rem' }}>{q.title}</h4>
                   <p style={{ margin: '0 0 0.7rem', fontSize: '0.92rem' }}>{q.prompt}</p>
+                  {q.instructions && (
+                    <div className="alert alert-info" style={{ fontSize: '0.84rem', marginBottom: '0.65rem' }}>
+                      <strong>Instructions:</strong> {q.instructions}
+                    </div>
+                  )}
+                  {q.questionType === 'SQL_TASK' && schemaInfo?.tables && (
+                    <div className="alert alert-info" style={{ fontSize: '0.82rem', marginBottom: '0.65rem' }}>
+                      <strong>SQL Sandbox Tables:</strong>{' '}
+                      {schemaInfo.tables.map((t) => `${t.name}(${t.columns.join(', ')})`).join(' · ')}
+                    </div>
+                  )}
 
                   {q.questionType === 'CONCEPT_CHECK' ? (
                     <div>

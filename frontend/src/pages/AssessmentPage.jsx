@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
-import { QuestionTypeBadge } from '../components/StatusBadge';
+import { DifficultyBadge, QuestionTypeBadge } from '../components/StatusBadge';
 
 export default function AssessmentPage() {
   const { attemptId } = useParams();
@@ -15,6 +15,7 @@ export default function AssessmentPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [completing, setCompleting] = useState(false);
+  const [showHint, setShowHint] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -67,6 +68,10 @@ export default function AssessmentPage() {
     if (!attempt?.questions?.length) return null;
     return attempt.questions[activeIndex] || attempt.questions[0];
   }, [attempt, activeIndex]);
+
+  useEffect(() => {
+    setShowHint(false);
+  }, [activeIndex]);
 
   const answeredCount = Object.keys(feedbackByQuestion).length;
 
@@ -182,7 +187,7 @@ export default function AssessmentPage() {
             <div style={{ display: 'flex', gap: '0.45rem', alignItems: 'center', flexWrap: 'wrap' }}>
               <span className="badge badge-neutral">{currentQuestion.skillName}</span>
               <QuestionTypeBadge type={currentQuestion.questionType} />
-              <span className="badge badge-untested">{currentQuestion.difficulty}</span>
+              <DifficultyBadge difficulty={currentQuestion.difficulty} label={currentQuestion.difficultyLabel} />
             </div>
             <span style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--emerald-900)' }}>
               Max Score: {Number(currentQuestion.maxScore)} pts
@@ -190,7 +195,30 @@ export default function AssessmentPage() {
           </div>
 
           <h2 style={{ margin: '0.85rem 0 0.45rem' }}>{currentQuestion.title}</h2>
-          <p style={{ margin: '0 0 0.85rem' }}>{currentQuestion.prompt}</p>
+          <p style={{ margin: '0 0 0.75rem' }}>{currentQuestion.prompt}</p>
+
+          {currentQuestion.instructions && (
+            <div className="alert alert-info" style={{ fontSize: '0.86rem', marginBottom: '0.75rem' }}>
+              <strong>Instructions:</strong> {currentQuestion.instructions}
+            </div>
+          )}
+
+          {currentQuestion.hints && (
+            <div style={{ marginBottom: '0.75rem' }}>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => setShowHint((prev) => !prev)}
+              >
+                {showHint ? 'Hide Hint' : 'Show Hint'}
+              </button>
+              {showHint && (
+                <div className="alert alert-info" style={{ fontSize: '0.85rem', marginTop: '0.5rem', marginBottom: 0 }}>
+                  <strong>Hint:</strong> {currentQuestion.hints}
+                </div>
+              )}
+            </div>
+          )}
 
           {currentQuestion.questionType === 'CONCEPT_CHECK' && currentQuestion.starterCode && (
             <pre className="code-block">{currentQuestion.starterCode}</pre>
@@ -234,7 +262,13 @@ export default function AssessmentPage() {
               <label style={{ display: 'block', fontWeight: 600, marginBottom: '0.4rem', fontSize: '0.9rem' }}>
                 {currentQuestion.questionType === 'SQL_TASK'
                   ? 'Your SQL SELECT Query'
-                  : 'Your Java Solution'}
+                  : currentQuestion.questionType === 'SCENARIO_TASK'
+                    ? 'Your Architectural / Operational Response'
+                    : currentQuestion.questionType === 'CONFIG_COMMAND_TASK'
+                      ? 'Your CLI Command / Configuration'
+                      : currentQuestion.questionType === 'DEBUGGING'
+                        ? 'Your Fixed Code'
+                        : 'Your Code Solution'}
               </label>
               <textarea
                 className="code-editor"

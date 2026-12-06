@@ -17,3 +17,7 @@ spring:
       data-locations: classpath:data.sql
   jpa:
     database-platform: org.hibernate.dialect.H2Dialect
+
+app:
+  roadmap:
+    verify-urls: false

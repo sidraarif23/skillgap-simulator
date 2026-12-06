@@ -92,4 +92,33 @@ public class CodingTaskEvaluator implements QuestionEvaluator {
             return new EvaluationResult(false, BigDecimal.ZERO, "Unable to evaluate coding rubric.");
         }
     }
+
+    @Override
+    public void validateConfig(String evaluationConfigJson) {
+        try {
+            JsonNode config = objectMapper.readTree(evaluationConfigJson);
+            JsonNode rubric = config.path("rubric");
+            if (!rubric.isArray() || rubric.isEmpty()) {
+                throw new IllegalArgumentException("CODING_TASK requires a non-empty rubric.");
+            }
+            for (JsonNode item : rubric) {
+                double points = item.path("points").asDouble(0.0);
+                JsonNode patterns = item.path("requiredPatterns");
+                if (points <= 0 || !patterns.isArray() || patterns.isEmpty()) {
+                    throw new IllegalArgumentException("CODING_TASK rubric criterion must have positive points and requiredPatterns.");
+                }
+                for (JsonNode patNode : patterns) {
+                    String regex = patNode.asText("");
+                    if (regex.isBlank()) {
+                        throw new IllegalArgumentException("CODING_TASK requiredPattern cannot be blank.");
+                    }
+                    Pattern.compile(regex, Pattern.DOTALL);
+                }
+            }
+        } catch (IllegalArgumentException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new IllegalArgumentException("Invalid CODING_TASK evaluationConfig JSON.", ex);
+        }
+    }
 }

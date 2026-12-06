@@ -53,4 +53,37 @@ public class ConceptCheckEvaluator implements QuestionEvaluator {
             return new EvaluationResult(false, BigDecimal.ZERO, "Unable to evaluate question configuration.");
         }
     }
+
+    @Override
+    public void validateConfig(String evaluationConfigJson) {
+        try {
+            JsonNode config = objectMapper.readTree(evaluationConfigJson);
+            JsonNode options = config.path("options");
+            if (!options.isArray() || options.size() < 2) {
+                throw new IllegalArgumentException("CONCEPT_CHECK requires at least 2 options.");
+            }
+            String correct = config.path("correctOption").asText("").trim();
+            if (correct.isEmpty()) {
+                throw new IllegalArgumentException("CONCEPT_CHECK requires a non-empty correctOption.");
+            }
+            boolean foundMatch = false;
+            for (JsonNode opt : options) {
+                String key = opt.path("key").asText("").trim();
+                String text = opt.path("text").asText("").trim();
+                if (key.isEmpty() || text.isEmpty()) {
+                    throw new IllegalArgumentException("Each CONCEPT_CHECK option must have a key and text.");
+                }
+                if (key.equalsIgnoreCase(correct)) {
+                    foundMatch = true;
+                }
+            }
+            if (!foundMatch) {
+                throw new IllegalArgumentException("CONCEPT_CHECK correctOption '" + correct + "' does not match any option key.");
+            }
+        } catch (IllegalArgumentException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new IllegalArgumentException("Invalid CONCEPT_CHECK evaluationConfig JSON.", ex);
+        }
+    }
 }

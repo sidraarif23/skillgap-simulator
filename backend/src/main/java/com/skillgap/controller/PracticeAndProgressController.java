@@ -4,6 +4,7 @@ import com.skillgap.dto.AssessmentDtos;
 import com.skillgap.dto.ReportDtos;
 import com.skillgap.evaluation.SqlSandboxService;
 import com.skillgap.security.AuthFilter;
+import com.skillgap.service.AdaptiveLearningService;
 import com.skillgap.service.ReportAndProgressService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -19,11 +20,14 @@ public class PracticeAndProgressController {
 
     private final ReportAndProgressService reportAndProgressService;
     private final SqlSandboxService sqlSandboxService;
+    private final AdaptiveLearningService adaptiveLearningService;
 
     public PracticeAndProgressController(ReportAndProgressService reportAndProgressService,
-                                         SqlSandboxService sqlSandboxService) {
+                                         SqlSandboxService sqlSandboxService,
+                                         AdaptiveLearningService adaptiveLearningService) {
         this.reportAndProgressService = reportAndProgressService;
         this.sqlSandboxService = sqlSandboxService;
+        this.adaptiveLearningService = adaptiveLearningService;
     }
 
     @GetMapping("/practice/{skillId}")
@@ -47,6 +51,14 @@ public class PracticeAndProgressController {
             @RequestParam(required = false) Long roleId) {
         Long userId = (Long) request.getAttribute(AuthFilter.USER_ID_ATTR);
         return ResponseEntity.ok(reportAndProgressService.getProgressHistory(userId, roleId));
+    }
+
+    @GetMapping("/progress/dashboard")
+    public ResponseEntity<com.skillgap.dto.AdaptiveDtos.AdaptiveProgressDashboardDto> getProgressDashboard(
+            HttpServletRequest request,
+            @RequestParam(required = false) Long roleId) {
+        Long userId = (Long) request.getAttribute(AuthFilter.USER_ID_ATTR);
+        return ResponseEntity.ok(adaptiveLearningService.getProgressDashboard(userId, roleId));
     }
 
     @GetMapping("/sandbox/schema")

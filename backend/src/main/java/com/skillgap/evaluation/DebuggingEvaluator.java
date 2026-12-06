@@ -94,4 +94,33 @@ public class DebuggingEvaluator implements QuestionEvaluator {
             return new EvaluationResult(false, BigDecimal.ZERO, "Unable to evaluate debugging submission.");
         }
     }
+
+    @Override
+    public void validateConfig(String evaluationConfigJson) {
+        try {
+            JsonNode config = objectMapper.readTree(evaluationConfigJson);
+            JsonNode rules = config.path("rules");
+            if (!rules.isArray() || rules.isEmpty()) {
+                throw new IllegalArgumentException("DEBUGGING requires at least one rule.");
+            }
+            for (JsonNode rule : rules) {
+                String pattern = rule.path("pattern").asText("");
+                double weight = rule.path("weight").asDouble(0.0);
+                if (pattern.isBlank() || weight <= 0) {
+                    throw new IllegalArgumentException("DEBUGGING rule must include non-empty pattern and positive weight.");
+                }
+                Pattern.compile(pattern, Pattern.DOTALL);
+            }
+            for (JsonNode bad : config.path("forbiddenPatterns")) {
+                String badPat = bad.asText("");
+                if (!badPat.isBlank()) {
+                    Pattern.compile(badPat, Pattern.DOTALL);
+                }
+            }
+        } catch (IllegalArgumentException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new IllegalArgumentException("Invalid DEBUGGING evaluationConfig JSON.", ex);
+        }
+    }
 }

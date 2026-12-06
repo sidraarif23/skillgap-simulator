@@ -1,13 +1,18 @@
+import { Suspense, lazy } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import StudyDoodleBackground from './components/StudyDoodleBackground';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import AssessmentPage from './pages/AssessmentPage';
-import DashboardRolesPage from './pages/DashboardRolesPage';
-import LandingPage from './pages/LandingPage';
-import LoginPage from './pages/LoginPage';
-import ProgressPage from './pages/ProgressPage';
-import ReportPage from './pages/ReportPage';
+
+const AssessmentPage = lazy(() => import('./pages/AssessmentPage'));
+const DashboardRolesPage = lazy(() => import('./pages/DashboardRolesPage'));
+const JobAnalyzerPage = lazy(() => import('./pages/JobAnalyzerPage'));
+const LandingPage = lazy(() => import('./pages/LandingPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const ProgressPage = lazy(() => import('./pages/ProgressPage'));
+const ReportPage = lazy(() => import('./pages/ReportPage'));
+const RoadmapPage = lazy(() => import('./pages/RoadmapPage'));
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated } = useAuth();
@@ -37,7 +42,8 @@ function AppShell() {
       <StudyDoodleBackground variant={doodleVariant} />
       <Navbar />
       <main className="main-container">
-        <Routes>
+        <Suspense fallback={<div className="card">Loading page...</div>}>
+          <Routes>
           <Route path="/" element={<HomeRoute />} />
           <Route path="/welcome" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
@@ -65,8 +71,41 @@ function AppShell() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/roadmap"
+            element={
+              <ProtectedRoute>
+                <RoadmapPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/attempts/:attemptId/roadmap"
+            element={
+              <ProtectedRoute>
+                <RoadmapPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/job-analyzer"
+            element={
+              <ProtectedRoute>
+                <JobAnalyzerPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+          </Routes>
+        </Suspense>
       </main>
     </div>
   );

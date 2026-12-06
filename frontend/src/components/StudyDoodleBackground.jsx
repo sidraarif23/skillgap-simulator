@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
 
 /**
  * 85 distinct, stylish duotone SVG doodles (no repeats) representing college,
@@ -1028,7 +1028,9 @@ function generateOrganicPositions(count, isInner) {
   return placed;
 }
 
-export default function StudyDoodleBackground({ variant = 'auth' }) {
+export default memo(StudyDoodleBackground);
+
+function StudyDoodleBackground({ variant = 'auth' }) {
   const isInner = variant === 'inner';
   const isLanding = variant === 'landing';
   const backdropRef = useRef(null);
@@ -1062,6 +1064,8 @@ export default function StudyDoodleBackground({ variant = 'auth' }) {
   }, [isInner, isLanding]);
 
   useEffect(() => {
+    // Keep inner workspace pages completely free of pointer-driven paint overhead
+    if (isInner) return undefined;
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -1135,10 +1139,8 @@ export default function StudyDoodleBackground({ variant = 'auth' }) {
         const pushY = dist > 1 ? (dy / dist) * push : 0;
 
         el.style.transform = `translate3d(${pushX.toFixed(1)}px, ${pushY.toFixed(1)}px, 0) scale(${zoom.toFixed(3)})`;
-        el.style.filter = `drop-shadow(0 ${(6 + strength * 12).toFixed(1)}px ${(12 + strength * 12).toFixed(1)}px rgba(15, 61, 50, ${(0.08 + strength * 0.22).toFixed(2)}))`;
         if (outer) {
           outer.style.opacity = Math.min(0.96, baseOpacity + strength * 0.65).toFixed(2);
-          outer.style.zIndex = strength > 0.35 ? '2' : '';
         }
       });
     };

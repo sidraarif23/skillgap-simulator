@@ -1,5 +1,7 @@
 package com.skillgap.security;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -13,10 +15,13 @@ import java.util.Optional;
 
 /**
  * Generates and verifies lightweight HMAC-SHA256 signed bearer tokens.
- * Format: base64url(userId:email:role:expiresAtEpochSeconds).base64url(signature)
+ * Format: base64url(userId|email|role|expiresAtEpochSeconds).base64url(signature)
  */
 @Service
 public class TokenService {
+
+    private static final Logger log = LoggerFactory.getLogger(TokenService.class);
+    private static final String DEV_DEFAULT_SECRET = "skillgap-dev-secret-change-me-in-production-32bytes";
 
     private final byte[] secretBytes;
     private final long ttlSeconds;
@@ -24,6 +29,9 @@ public class TokenService {
     public TokenService(
             @Value("${app.auth.secret}") String secret,
             @Value("${app.auth.token-ttl-hours:24}") long ttlHours) {
+        if (DEV_DEFAULT_SECRET.equals(secret) || secret == null || secret.length() < 32) {
+            log.warn("Using default or short APP_AUTH_SECRET. Override APP_AUTH_SECRET (>= 32 chars) in production.");
+        }
         this.secretBytes = secret.getBytes(StandardCharsets.UTF_8);
         this.ttlSeconds = ttlHours * 3600L;
     }

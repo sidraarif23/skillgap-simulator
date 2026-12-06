@@ -98,4 +98,20 @@ public class SqlSandboxEvaluator implements QuestionEvaluator {
         sortedActual.sort(rowCmp);
         return sortedExpected.equals(sortedActual);
     }
+
+    @Override
+    public void validateConfig(String evaluationConfigJson) {
+        try {
+            JsonNode config = objectMapper.readTree(evaluationConfigJson);
+            String expectedSql = config.path("expectedQuery").asText("").trim();
+            if (expectedSql.isEmpty()) {
+                throw new IllegalArgumentException("SQL_TASK requires a non-empty expectedQuery.");
+            }
+            sandboxService.executeReadOnlySelect(expectedSql);
+        } catch (IllegalArgumentException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new IllegalArgumentException("Invalid SQL_TASK expectedQuery against read-only sandbox: " + ex.getMessage(), ex);
+        }
+    }
 }

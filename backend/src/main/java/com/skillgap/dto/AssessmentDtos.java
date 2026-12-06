@@ -27,8 +27,11 @@ public final class AssessmentDtos {
             String skillName,
             String title,
             String prompt,
+            String instructions,
+            String hints,
             QuestionType questionType,
             Difficulty difficulty,
+            String difficultyLabel,
             String starterCode,
             BigDecimal maxScore,
             List<OptionItem> options,
@@ -69,5 +72,37 @@ public final class AssessmentDtos {
             BigDecimal earnedScore,
             BigDecimal maxScore,
             String feedback
+    ) {}
+
+    public record GenerateAssessmentRequest(
+            String difficulty,
+            Integer tasksPerSkill,
+            Boolean regenerateMissingOnly
+    ) {}
+
+    public record SkillQuestionSummary(
+            Long skillId,
+            String skillCode,
+            String skillName,
+            String category,
+            int existingCount,
+            int requiredCount,
+            boolean ready,
+            List<QuestionType> taskTypes
+    ) {}
+
+    public record AssessmentStatusResponse(
+            Long roleId,
+            String roleCode,
+            String roleTitle,
+            boolean ready,
+            int totalQuestions,
+            int requiredQuestions,
+            int missingQuestions,
+            List<SkillQuestionSummary> skills,
+            String statusMessage,
+            String generationSource,
+            String aiProvider,
+            String aiModel
     ) {}
 }
